@@ -48,6 +48,7 @@ class Version000100Date20261206120000 extends SimpleMigrationStep {
 		$table->addColumn('role', Types::STRING, ['notnull' => true, 'length' => 16]);
 		$table->setPrimaryKey(['id']);
 		$table->addIndex(['project_id'], 'hab_members_project');
+		$table->addUniqueIndex(['project_id', 'user_id'], 'hab_members_project_user');
 		$table->addIndex(['user_id'], 'hab_members_user');
 	}
 }
