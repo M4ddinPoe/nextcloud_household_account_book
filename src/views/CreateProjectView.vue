@@ -16,7 +16,7 @@
 			<NcButton type="submit" variant="primary" :disabled="!canSubmit">
 				{{ t(APP_ID, 'Create household account book') }}
 			</NcButton>
-			<NcButton v-if="projectStore.firstProject" variant="tertiary" @click="router.back()">
+			<NcButton v-if="projectStore.firstProject" variant="tertiary" @click="cancel">
 				{{ t(APP_ID, 'Cancel') }}
 			</NcButton>
 		</div>
@@ -76,6 +76,13 @@ function addCustomMember(name) {
  */
 function removeMember(memberKey) {
 	members.value = members.value.filter((member) => member.key !== memberKey)
+}
+
+/**
+ * Returns to the first household account book; works also when the page was opened directly.
+ */
+function cancel() {
+	router.push({ name: ROUTE_DASHBOARD, params: { projectId: projectStore.firstProject.id } })
 }
 
 /**

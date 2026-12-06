@@ -67,3 +67,17 @@ describe('CreateProjectView', () => {
 		expect(wrapper.text()).toContain('Unknown user: bob')
 	})
 })
+
+describe('CreateProjectView with existing household account books', () => {
+	it('cancels to the first household account book even when opened directly', async () => {
+		vi.resetAllMocks()
+		fetchProjects.mockResolvedValue([{ id: 7, title: 'Family', members: [] }])
+		const { wrapper, router } = await mountWithApp(CreateProjectView, { path: '/new' })
+
+		await wrapper.findAll('button').find((button) => button.text() === 'Cancel').trigger('click')
+		await flushPromises()
+
+		expect(router.currentRoute.value.fullPath).toBe('/projects/7/dashboard')
+		wrapper.unmount()
+	})
+})
