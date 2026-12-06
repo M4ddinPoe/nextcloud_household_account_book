@@ -74,6 +74,8 @@ Regeln für die Schichten:
 - **Mapper** sind die einzige Stelle mit SQL (`IQueryBuilder`).
 - **Zugriff** auf ein Haushaltsbuch prüft der Service über `ProjectAccess`: lesen dürfen alle Mitglieder, bearbeiten Admins alles und andere Mitglieder nur eigene Einträge.
 - Nur öffentliche Nextcloud-API (`OCP\…`) verwenden, nie interne Klassen (`OC\…`).
+- **Keine Foreign Keys.** Wer Haushaltsbücher oder Mitglieder löscht, räumt abhängige Daten (`hab_members`, `hab_fixed_entries`)
+  im Service in derselben Transaktion mit auf.
 - **Geldbeträge** werden als Ganzzahl in Cent gespeichert und berechnet, nie als Float. Umrechnungen (Quartal/Jahr → Monat)
   summieren zuerst in Cent und runden dann einmal auf ganze Cent. Formatierung erst im Frontend.
 - Datenbanktabellen mit Präfix `hab_` (Nextcloud-Limit für Tabellennamen beachten).
