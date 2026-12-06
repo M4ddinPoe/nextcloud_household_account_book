@@ -1,14 +1,6 @@
 import { ENTRY_TYPE_INCOME, EXPENSE_TYPES, monthsPerInterval } from './entryTypes.js'
 
 /**
- * @param {{type: string, amountCents: number}} entry fixed entry
- * @return {number} share of the amount per month, rounded to whole cents
- */
-export function monthlyCents(entry) {
-	return Math.round(entry.amountCents / monthsPerInterval(entry.type))
-}
-
-/**
  * Sums all entries of one type in whole cents first and converts the sum to a month once,
  * so rounding happens only once per type.
  *

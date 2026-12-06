@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monthlyCents, monthlyCentsOfType, monthlyTotals, monthlyTotalsPerMember } from './summary.js'
+import { monthlyCentsOfType, monthlyTotals, monthlyTotalsPerMember } from './summary.js'
 
 const entries = [
 	{ type: 'income', amountCents: 300000, memberId: 1 },
@@ -12,9 +12,9 @@ const members = [{ id: 1, displayName: 'Alice' }, { id: 2, displayName: 'Bob' }]
 
 describe('summary', () => {
 	it('converts quarterly and yearly amounts to months', () => {
-		expect(monthlyCents({ type: 'quarterly_expense', amountCents: 30000 })).toBe(10000)
-		expect(monthlyCents({ type: 'yearly_expense', amountCents: 120000 })).toBe(10000)
-		expect(monthlyCents({ type: 'monthly_expense', amountCents: 5000 })).toBe(5000)
+		expect(monthlyCentsOfType([{ type: 'quarterly_expense', amountCents: 30000 }], 'quarterly_expense')).toBe(10000)
+		expect(monthlyCentsOfType([{ type: 'yearly_expense', amountCents: 120000 }], 'yearly_expense')).toBe(10000)
+		expect(monthlyCentsOfType([{ type: 'monthly_expense', amountCents: 5000 }], 'monthly_expense')).toBe(5000)
 	})
 
 	it('sums monthly income, expenses and balance', () => {
@@ -28,7 +28,6 @@ describe('summary', () => {
 	it('rounds to whole cents once per entry type', () => {
 		const yearlyEntries = [{ type: 'yearly_expense', amountCents: 1000 }, { type: 'yearly_expense', amountCents: 1000 }]
 
-		expect(monthlyCents(yearlyEntries[0])).toBe(83)
 		expect(monthlyCentsOfType(yearlyEntries, 'yearly_expense')).toBe(167)
 	})
 
