@@ -9,7 +9,7 @@ use OCA\HouseholdAccountBook\AppInfo\Application;
 use OCA\HouseholdAccountBook\Exception\AccessDeniedException;
 use OCA\HouseholdAccountBook\Exception\InvalidFixedEntryException;
 use OCA\HouseholdAccountBook\Exception\NotFoundException;
-use OCA\HouseholdAccountBook\Service\FixedEntryInput;
+use OCA\HouseholdAccountBook\Service\FixedEntryInputParser;
 use OCA\HouseholdAccountBook\Service\FixedEntryService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -26,6 +26,7 @@ class FixedEntryApiController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private FixedEntryService $fixedEntryService,
+		private FixedEntryInputParser $inputParser,
 		private IUserSession $userSession,
 	) {
 		parent::__construct(Application::APP_ID, $request);
@@ -41,7 +42,7 @@ class FixedEntryApiController extends Controller {
 	#[FrontpageRoute(verb: 'POST', url: self::ENTRIES_URL)]
 	public function create(int $projectId, string $title = '', int $amountCents = 0, string $type = '', ?int $memberId = null): JSONResponse {
 		return $this->respond(function () use ($projectId, $title, $amountCents, $type, $memberId) {
-			$input = FixedEntryInput::fromRequest($title, $amountCents, $type, $memberId);
+			$input = $this->inputParser->parse($title, $amountCents, $type, $memberId);
 			return $this->fixedEntryService->create($projectId, $this->currentUserId(), $input);
 		}, Http::STATUS_CREATED);
 	}
@@ -50,7 +51,7 @@ class FixedEntryApiController extends Controller {
 	#[FrontpageRoute(verb: 'PUT', url: self::ENTRY_URL)]
 	public function update(int $projectId, int $entryId, string $title = '', int $amountCents = 0, string $type = '', ?int $memberId = null): JSONResponse {
 		return $this->respond(function () use ($projectId, $entryId, $title, $amountCents, $type, $memberId) {
-			$input = FixedEntryInput::fromRequest($title, $amountCents, $type, $memberId);
+			$input = $this->inputParser->parse($title, $amountCents, $type, $memberId);
 			return $this->fixedEntryService->update($projectId, $entryId, $this->currentUserId(), $input);
 		});
 	}

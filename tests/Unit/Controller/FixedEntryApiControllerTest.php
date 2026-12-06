@@ -10,7 +10,9 @@ use OCA\HouseholdAccountBook\Db\FixedEntryType;
 use OCA\HouseholdAccountBook\Exception\AccessDeniedException;
 use OCA\HouseholdAccountBook\Exception\NotFoundException;
 use OCA\HouseholdAccountBook\Service\FixedEntryInput;
+use OCA\HouseholdAccountBook\Service\FixedEntryInputParser;
 use OCA\HouseholdAccountBook\Service\FixedEntryService;
+use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesTranslatingL10n;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -19,6 +21,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 class FixedEntryApiControllerTest extends TestCase {
+	use CreatesTranslatingL10n;
+
 	private FixedEntryService&MockObject $fixedEntryService;
 	private FixedEntryApiController $controller;
 
@@ -28,7 +32,7 @@ class FixedEntryApiControllerTest extends TestCase {
 		$user->method('getUID')->willReturn('alice');
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
-		$this->controller = new FixedEntryApiController($this->createMock(IRequest::class), $this->fixedEntryService, $userSession);
+		$this->controller = new FixedEntryApiController($this->createMock(IRequest::class), $this->fixedEntryService, new FixedEntryInputParser($this->createTranslatingL10n()), $userSession);
 	}
 
 	public function testCreatePassesParsedInputToService(): void {
@@ -48,6 +52,7 @@ class FixedEntryApiControllerTest extends TestCase {
 		$response = $this->controller->create(5, 'Rent', 95000, 'weekly', null);
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'Unknown entry type: weekly'], $response->getData());
 	}
 
 	public function testIndexReturnsNotFoundForNonMembers(): void {
