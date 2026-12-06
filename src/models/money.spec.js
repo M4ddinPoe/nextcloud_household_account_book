@@ -11,11 +11,15 @@ describe('money', () => {
 		['1.234,56', 123456],
 		['1234.56', 123456],
 		[' 7 ', 700],
+		['1.234', 123400],
+		['2.500', 250000],
+		['1.234.567,8', 123456780],
+		['12.5', 1250],
 	])('parses %s to %i cents', (text, cents) => {
 		expect(parseAmountToCents(text)).toBe(cents)
 	})
 
-	it.each(['', 'abc', '-5', '12,345', '1,2,3'])('rejects %s', (text) => {
+	it.each(['', 'abc', '-5', '12,345', '1,2,3', '1.2,5', '12.345.6', '1.23.456'])('rejects %s', (text) => {
 		expect(parseAmountToCents(text)).toBeNull()
 	})
 
