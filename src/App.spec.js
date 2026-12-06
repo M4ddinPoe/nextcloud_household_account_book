@@ -8,14 +8,15 @@ vi.mock('./services/projectApi.js')
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'alice', displayName: 'Alice' }) }))
 
 describe('App', () => {
-	let wrapper
+	let wrapper = null
 
 	beforeEach(() => {
 		document.body.innerHTML = '<div id="skip-actions"></div>'
 	})
 
 	afterEach(() => {
-		wrapper.unmount()
+		wrapper?.unmount()
+		wrapper = null
 	})
 
 	/**
