@@ -5,7 +5,7 @@
 	<name>Household Account Book</name>
 	<summary>Track household income and expenses</summary>
 	<description><![CDATA[A household account book for Nextcloud to record and evaluate income and expenses.]]></description>
-	<version>0.1.1</version>
+	<version>0.2.0</version>
 	<licence>agpl</licence>
 	<author>Martin Pöpel</author>
 	<namespace>HouseholdAccountBook</namespace>

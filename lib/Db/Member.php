@@ -42,6 +42,10 @@ class Member extends Entity implements JsonSerializable {
 		return $member;
 	}
 
+	public function isAdmin(): bool {
+		return $this->getRole() === MemberRole::Admin->value;
+	}
+
 	public function isCustomMember(): bool {
 		return $this->getUserId() === null;
 	}
