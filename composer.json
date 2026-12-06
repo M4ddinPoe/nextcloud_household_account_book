@@ -1,0 +1,47 @@
+{
+	"name": "m4ddinpoe/household_account_book",
+	"description": "Household account book app for Nextcloud",
+	"type": "project",
+	"license": "AGPL-3.0-or-later",
+	"authors": [
+		{
+			"name": "Martin Pöpel"
+		}
+	],
+	"require": {
+		"php": "^8.2"
+	},
+	"require-dev": {
+		"nextcloud/coding-standard": "^1.5",
+		"nextcloud/ocp": "^34.0",
+		"phpmd/phpmd": "^2.15",
+		"phpunit/phpunit": "^11.5",
+		"vimeo/psalm": "^6.0"
+	},
+	"autoload": {
+		"psr-4": {
+			"OCA\\HouseholdAccountBook\\": "lib/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"OCA\\HouseholdAccountBook\\Tests\\": "tests/",
+			"OCP\\": "vendor/nextcloud/ocp/OCP/",
+			"NCU\\": "vendor/nextcloud/ocp/NCU/"
+		}
+	},
+	"scripts": {
+		"cs:check": "php-cs-fixer fix --dry-run --diff",
+		"cs:fix": "php-cs-fixer fix",
+		"psalm": "psalm --no-cache --threads=1",
+		"phpmd": "phpmd lib text phpmd.xml",
+		"test:unit": "phpunit --configuration phpunit.xml"
+	},
+	"config": {
+		"optimize-autoloader": true,
+		"sort-packages": true,
+		"platform": {
+			"php": "8.2"
+		}
+	}
+}

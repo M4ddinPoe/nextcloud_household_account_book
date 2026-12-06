@@ -1,0 +1,36 @@
+# Abhängigkeiten
+/vendor/
+/node_modules/
+
+# Build-Ausgabe (Vite)
+/js/
+/css/
+/build/
+/dist/
+
+# Tool-Caches und Berichte
+.php-cs-fixer.cache
+.phpunit.cache/
+.phpunit.result.cache
+/coverage/
+.eslintcache
+.stylelintcache
+
+# Logs
+*.log
+npm-debug.log*
+
+# Lokale Umgebung
+.env
+.env.*
+!.env.example
+
+# Claude Code: lokale Einstellungen
+.claude/settings.local.json
+
+# IDE und Betriebssystem
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

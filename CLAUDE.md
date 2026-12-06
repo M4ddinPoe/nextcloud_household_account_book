@@ -1,0 +1,107 @@
+# CLAUDE.md
+
+Haushaltsbuch-App als Nextcloud-App (App-Id: `household_account_book`).
+Backend in PHP auf Basis des Nextcloud App Frameworks (OCP), Frontend in Vue 3 mit `@nextcloud/vue`.
+
+## Arbeitsweise
+
+- **Bei unklaren Anforderungen nachfragen statt raten.** Lieber eine kurze Rückfrage als eine falsche Annahme im Code.
+- **Jedes Feature in einem eigenen Branch:** `feature/<kurze-beschreibung>` (z. B. `feature/buchungen-anlegen`), Bugfixes in `fix/<beschreibung>`. Nie direkt auf `main` entwickeln.
+- **Sinnvoll committen:** kleine, in sich geschlossene Commits mit aussagekräftiger Nachricht im Imperativ (z. B. `Kategorie-Mapper hinzufügen`). Ein Commit soll einen logischen Schritt enthalten und den Build nicht brechen.
+- **Regelmäßig pushen:** nach jedem abgeschlossenen Teilschritt `git push -u origin <branch>`.
+- **Tests gehören zu jedem Feature:** neue Logik wird mit Unit-Tests abgedeckt, Controller/Mapper zusätzlich mit Integrationstests, wo sinnvoll.
+- **Am Ende jeder Entwicklung `./verify.sh` ausführen.** Ein Feature ist erst fertig, wenn `verify.sh` grün ist. Fehler beheben, nicht Regeln abschalten.
+
+## Clean-Code-Regeln
+
+- Eindeutige, sprechende Namen statt erklärender Kommentare. Keine Abkürzungen außer etablierten (`Id`, `Url`).
+- Eine Verantwortung pro Klasse, ein Typ pro Datei, Dateiname = Typname (PSR-4).
+- Methoden/Funktionen: höchstens 30 Zeilen bzw. 20 Anweisungen, zyklomatische Komplexität höchstens 10.
+  Ziel ist deutlich darunter, idealerweise unter 15 Zeilen.
+- Quelldateien unter `lib/` und `src/`: höchstens 200 Zeilen (geprüft durch `CodeSizeTest`).
+  Zu große Klassen/Komponenten aufteilen, nicht die Grenze umgehen.
+- Keine Regel-Unterdrückungen (`@SuppressWarnings`, `eslint-disable`, `@psalm-suppress`) ohne Rückfrage.
+
+Durchsetzung der Regeln:
+
+| Regel                         | PHP (`lib/`)                                      | JS/Vue (`src/`)                          |
+|-------------------------------|---------------------------------------------------|------------------------------------------|
+| Methodenlänge ≤ 30 Zeilen     | PHPMD `ExcessiveMethodLength` (minimum 30)        | ESLint `max-lines-per-function: 30`      |
+| ≤ 20 Anweisungen              | –  (Review)                                        | ESLint `max-statements: 20`              |
+| Zyklomatische Komplexität ≤ 10| PHPMD `CyclomaticComplexity` (reportLevel 10)     | ESLint `complexity: 10`                  |
+| Datei ≤ 200 Zeilen            | `tests/Unit/CodeSizeTest.php`                     | ESLint `max-lines: 200` + `CodeSizeTest` |
+| Code Style                    | PHP-CS-Fixer mit `nextcloud/coding-standard`      | `@nextcloud/eslint-config`, Stylelint    |
+| Statische Analyse             | Psalm (mit `nextcloud/ocp`)                       | ESLint                                   |
+
+## Architektur
+
+Standard-Aufbau einer Nextcloud-App, Schichten strikt getrennt:
+
+```
+appinfo/
+  info.xml                 App-Metadaten, Nextcloud-Versionsbereich, Navigation
+  routes.php               (nur falls nötig; bevorzugt Routen-Attribute an Controllern)
+lib/
+  AppInfo/Application.php  Bootstrap, DI-Registrierung
+  Controller/              Dünne HTTP-Schicht: Request validieren, Service aufrufen, JSONResponse
+  Service/                 Fachlogik, keine HTTP- oder SQL-Details
+  Db/                      Entities (extends Entity) und Mapper (extends QBMapper)
+  Migration/               Datenbank-Migrationen (VersionXXXXDateYYYYMMDD...)
+  Exception/               Fachliche Exceptions (z. B. BookingNotFoundException)
+src/
+  main.js                  Einstiegspunkt
+  App.vue
+  views/                   Seiten (eine pro Route)
+  components/              Wiederverwendbare Komponenten
+  store/                   Pinia-Stores
+  services/                API-Clients (axios über @nextcloud/axios)
+templates/
+  main.php                 Mount-Point für das Frontend
+tests/
+  Unit/                    PHPUnit Unit-Tests (spiegeln die Struktur von lib/)
+  Integration/             PHPUnit-Tests gegen eine Nextcloud-Instanz
+src/**/*.spec.js           Vitest-Tests für Frontend-Logik
+verify.sh
+```
+
+Regeln für die Schichten:
+
+- **Controller** enthalten keine Fachlogik und keine Datenbankzugriffe. Rückgabe über `JSONResponse`/`DataResponse`.
+- **Services** kapseln Fachlogik und kennen nur Mapper und Entities. Abhängigkeiten per Konstruktor-Injection.
+- **Mapper** sind die einzige Stelle mit SQL (`IQueryBuilder`). Jede Abfrage filtert nach der `userId` des angemeldeten Users.
+- Nur öffentliche Nextcloud-API (`OCP\…`) verwenden, nie interne Klassen (`OC\…`).
+- **Geldbeträge** werden als Ganzzahl in Cent gespeichert und berechnet, nie als Float. Formatierung erst im Frontend.
+- Datenbanktabellen mit Präfix `hab_` (Nextcloud-Limit für Tabellennamen beachten).
+- Alle Texte im Frontend über `t('household_account_book', '…')` übersetzbar.
+
+## Tests
+
+- PHP: PHPUnit, Testklasse heißt `<KlasseUnterTest>Test`, gleiche Ordnerstruktur wie in `lib/`.
+- Abhängigkeiten in Unit-Tests mocken (`$this->createMock(...)`), keine echte Datenbank.
+- Testnamen beschreiben das Verhalten: `testCreateBookingRejectsNegativeAmount`.
+- Frontend: Vitest + `@vue/test-utils` für Stores, Services und Komponenten mit Logik.
+- Für jeden behobenen Bug zuerst einen fehlschlagenden Test schreiben.
+
+## verify.sh
+
+`./verify.sh` ist der einzige Qualitäts-Gate und muss vor jedem Abschluss laufen. Es bricht beim ersten Fehler ab (`set -euo pipefail`) und führt aus:
+
+1. `composer install` und `npm ci`
+2. PHP-Syntax-Check (`php -l`) und `composer run cs:check` (PHP-CS-Fixer, Dry-Run)
+3. `composer run psalm`
+4. `composer run phpmd` (Methodenlänge, Komplexität)
+5. `npm run lint` (ESLint + Stylelint)
+6. `npm run build` (Vite-Produktionsbuild)
+7. `composer run test:unit` (PHPUnit inkl. `CodeSizeTest`)
+8. `npm run test` (Vitest)
+
+Neue Prüfungen werden in `verify.sh` ergänzt, nicht nur lokal ausgeführt.
+
+## Nützliche Befehle
+
+```bash
+./verify.sh                 # alles bauen, prüfen, testen
+composer run cs:fix         # PHP-Code-Style automatisch korrigieren
+npm run lint:fix            # ESLint-Fehler automatisch korrigieren
+npm run dev                 # Frontend im Watch-Modus bauen
+```
