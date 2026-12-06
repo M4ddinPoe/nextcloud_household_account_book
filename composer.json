@@ -12,6 +12,7 @@
 		"php": "^8.2"
 	},
 	"require-dev": {
+		"doctrine/dbal": "^4.0",
 		"nextcloud/coding-standard": "^1.5",
 		"nextcloud/ocp": "^34.0",
 		"phpmd/phpmd": "^2.15",
