@@ -62,6 +62,7 @@ tests/
   Integration/             PHPUnit-Tests gegen eine Nextcloud-Instanz
 src/**/*.spec.js           Vitest-Tests für Frontend-Logik
 verify.sh
+package.sh                 Baut das installierbare Paket; neue Laufzeit-Ordner dort in RUNTIME_PATHS eintragen
 ```
 
 Regeln für die Schichten:
@@ -107,6 +108,7 @@ Bekannte Abweichungen wegen lokal PHP 8.6 (neuer als von den Werkzeugen unterst�
 
 ```bash
 ./verify.sh                 # alles bauen, prüfen, testen
+./package.sh                # Nextcloud-Paket nach build/<app-id>-<version>.tar.gz bauen
 composer run cs:fix         # PHP-Code-Style automatisch korrigieren
 npm run lint:fix            # ESLint-Fehler automatisch korrigieren
 npm run dev                 # Frontend im Watch-Modus bauen
