@@ -34,7 +34,7 @@
 		"cs:check": "php-cs-fixer fix --dry-run --diff",
 		"cs:fix": "php-cs-fixer fix",
 		"psalm": "psalm --no-cache --threads=1",
-		"phpmd": "phpmd lib text phpmd.xml",
+		"phpmd": "@php -d error_reporting=8191 vendor/bin/phpmd lib text phpmd.xml",
 		"test:unit": "phpunit --configuration phpunit.xml"
 	},
 	"config": {
