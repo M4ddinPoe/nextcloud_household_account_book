@@ -10,7 +10,7 @@ use OCP\IL10N;
 
 class FixedEntryValidator {
 	private const MAXIMUM_TITLE_LENGTH = 255;
-	private const MAXIMUM_AMOUNT_CENTS = 100_000_000_00;
+	private const MAXIMUM_AMOUNT_CENTS = 1_000_000_00;
 
 	public function __construct(
 		private MemberMapper $memberMapper,
@@ -22,8 +22,11 @@ class FixedEntryValidator {
 		if ($input->title === '' || mb_strlen($input->title) > self::MAXIMUM_TITLE_LENGTH) {
 			throw new InvalidFixedEntryException($this->l10n->t('The title must be between 1 and 255 characters long.'));
 		}
-		if ($input->amountCents <= 0 || $input->amountCents > self::MAXIMUM_AMOUNT_CENTS) {
+		if ($input->amountCents <= 0) {
 			throw new InvalidFixedEntryException($this->l10n->t('The amount must be greater than zero.'));
+		}
+		if ($input->amountCents > self::MAXIMUM_AMOUNT_CENTS) {
+			throw new InvalidFixedEntryException($this->l10n->t('The amount must not exceed 1,000,000 €.'));
 		}
 		if ($input->memberId !== null && $this->memberMapper->findInProject($input->memberId, $projectId) === null) {
 			throw new InvalidFixedEntryException($this->l10n->t('The member does not belong to this household account book.'));

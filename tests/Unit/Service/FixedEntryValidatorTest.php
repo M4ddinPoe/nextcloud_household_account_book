@@ -31,6 +31,12 @@ class FixedEntryValidatorTest extends TestCase {
 		$this->validator->validate(5, new FixedEntryInput('Salary', 300000, FixedEntryType::Income, 1));
 	}
 
+	public function testAcceptsExactlyOneMillionEuros(): void {
+		$this->expectNotToPerformAssertions();
+
+		$this->validator->validate(5, new FixedEntryInput('Bonus', 1_000_000_00, FixedEntryType::Income, null));
+	}
+
 	public function testAcceptsSharedEntry(): void {
 		$this->expectNotToPerformAssertions();
 
@@ -44,7 +50,8 @@ class FixedEntryValidatorTest extends TestCase {
 		return [
 			'empty title' => [new FixedEntryInput('', 100, FixedEntryType::Income, null), 'title'],
 			'zero amount' => [new FixedEntryInput('Rent', 0, FixedEntryType::Income, null), 'amount'],
-			'negative amount' => [new FixedEntryInput('Rent', -5, FixedEntryType::Income, null), 'amount'],
+			'negative amount' => [new FixedEntryInput('Rent', -5, FixedEntryType::Income, null), 'greater than zero'],
+			'more than one million euros' => [new FixedEntryInput('Rent', 1_000_000_01, FixedEntryType::Income, null), 'must not exceed'],
 			'member of other project' => [new FixedEntryInput('Rent', 100, FixedEntryType::Income, 99), 'member'],
 		];
 	}
