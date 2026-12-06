@@ -8,6 +8,7 @@ use OCA\HouseholdAccountBook\Db\Member;
 use OCA\HouseholdAccountBook\Exception\InvalidProjectException;
 use OCA\HouseholdAccountBook\Service\MemberInput;
 use OCA\HouseholdAccountBook\Service\MemberResolver;
+use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +19,9 @@ class MemberResolverTest extends TestCase {
 	protected function setUp(): void {
 		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('get')->willReturnCallback(fn (string $userId) => $this->createUserIfKnown($userId));
-		$this->memberResolver = new MemberResolver($userManager);
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(fn (string $text, array $parameters = []) => vsprintf($text, $parameters));
+		$this->memberResolver = new MemberResolver($userManager, $l10n);
 	}
 
 	public function testAdminIsAlwaysFirstMember(): void {
@@ -50,8 +53,16 @@ class MemberResolverTest extends TestCase {
 		$this->assertCount(2, $members);
 	}
 
+	public function testRejectsDuplicateCustomMemberNamesIgnoringCase(): void {
+		$this->expectException(InvalidProjectException::class);
+		$this->expectExceptionMessage('There is already a member named grandma.');
+
+		$this->memberResolver->resolve('alice', [MemberInput::forCustomMember('Grandma'), MemberInput::forCustomMember(' grandma ')]);
+	}
+
 	public function testRejectsUnknownUser(): void {
 		$this->expectException(InvalidProjectException::class);
+		$this->expectExceptionMessage('Unknown user: mallory');
 
 		$this->memberResolver->resolve('alice', [MemberInput::forUser('mallory')]);
 	}

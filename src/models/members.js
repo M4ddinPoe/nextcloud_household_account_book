@@ -34,6 +34,17 @@ export function containsUser(drafts, userId) {
 }
 
 /**
+ * Compares names ignoring case and surrounding spaces, like the server does.
+ *
+ * @param {Array<object>} drafts members of the project to create
+ * @param {string} name name of a custom member
+ */
+export function containsCustomName(drafts, name) {
+	const nameKey = name.trim().toLowerCase()
+	return drafts.some((draft) => draft.type === MEMBER_TYPE_CUSTOM && draft.displayName.toLowerCase() === nameKey)
+}
+
+/**
  * Converts drafts into the request format of the API. The admin is added by the server.
  *
  * @param {Array<object>} drafts members of the project to create

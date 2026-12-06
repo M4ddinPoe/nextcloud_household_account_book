@@ -29,7 +29,7 @@ import AddCustomMember from '../components/AddCustomMember.vue'
 import AddUserMember from '../components/AddUserMember.vue'
 import MemberList from '../components/MemberList.vue'
 import { APP_ID } from '../appId.js'
-import { containsUser, createAdminDraft, createCustomDraft, createUserDraft, toMemberRequests } from '../models/members.js'
+import { containsCustomName, containsUser, createAdminDraft, createCustomDraft, createUserDraft, toMemberRequests } from '../models/members.js'
 import { useProjectStore } from '../store/projects.js'
 
 const projectStore = useProjectStore()
@@ -55,6 +55,11 @@ function addUserMember(user) {
  * @param {string} name name of the custom member
  */
 function addCustomMember(name) {
+	if (containsCustomName(members.value, name)) {
+		errorMessage.value = t(APP_ID, 'There is already a member named {name}.', { name: name.trim() })
+		return
+	}
+	errorMessage.value = ''
 	members.value.push(createCustomDraft(name))
 }
 

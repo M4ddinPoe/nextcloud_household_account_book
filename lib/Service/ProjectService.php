@@ -11,6 +11,7 @@ use OCA\HouseholdAccountBook\Db\ProjectMapper;
 use OCA\HouseholdAccountBook\Exception\InvalidProjectException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IDBConnection;
+use OCP\IL10N;
 
 class ProjectService {
 	private const MAXIMUM_TITLE_LENGTH = 255;
@@ -21,6 +22,7 @@ class ProjectService {
 		private MemberResolver $memberResolver,
 		private IDBConnection $db,
 		private ITimeFactory $timeFactory,
+		private IL10N $l10n,
 	) {
 	}
 
@@ -65,7 +67,7 @@ class ProjectService {
 	private function createProjectEntity(string $title, string $adminUserId): Project {
 		$trimmedTitle = trim($title);
 		if ($trimmedTitle === '' || mb_strlen($trimmedTitle) > self::MAXIMUM_TITLE_LENGTH) {
-			throw new InvalidProjectException('Title must be between 1 and 255 characters');
+			throw new InvalidProjectException($this->l10n->t('The title must be between 1 and 255 characters long.'));
 		}
 		$project = new Project();
 		$project->setTitle($trimmedTitle);

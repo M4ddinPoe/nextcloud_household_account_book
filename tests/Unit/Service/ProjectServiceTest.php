@@ -14,6 +14,7 @@ use OCA\HouseholdAccountBook\Service\MemberResolver;
 use OCA\HouseholdAccountBook\Service\ProjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IDBConnection;
+use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -32,7 +33,7 @@ class ProjectServiceTest extends TestCase {
 		$this->db = $this->createMock(IDBConnection::class);
 		$timeFactory = $this->createMock(ITimeFactory::class);
 		$timeFactory->method('getTime')->willReturn(1765000000);
-		$this->projectService = new ProjectService($this->projectMapper, $this->memberMapper, $this->memberResolver, $this->db, $timeFactory);
+		$this->projectService = new ProjectService($this->projectMapper, $this->memberMapper, $this->memberResolver, $this->db, $timeFactory, $this->createMock(IL10N::class));
 	}
 
 	public function testCreateSavesProjectAndMembersInTransaction(): void {

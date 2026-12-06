@@ -10,7 +10,7 @@ vi.mock('../services/projectApi.js')
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'alice', displayName: 'Alice' }) }))
 
 describe('CreateProjectView', () => {
-	let wrapper
+	let wrapper = null
 
 	beforeEach(() => {
 		vi.resetAllMocks()
@@ -18,7 +18,8 @@ describe('CreateProjectView', () => {
 	})
 
 	afterEach(() => {
-		wrapper.unmount()
+		wrapper?.unmount()
+		wrapper = null
 	})
 
 	it('lists the current user as admin', () => {
@@ -39,6 +40,15 @@ describe('CreateProjectView', () => {
 			title: 'Family',
 			members: [{ type: 'user', userId: 'bob' }, { type: 'custom', displayName: 'Grandma' }],
 		})
+	})
+
+	it('rejects a custom member name that is already used', async () => {
+		wrapper.findComponent(AddCustomMember).vm.$emit('add', 'Grandma')
+		wrapper.findComponent(AddCustomMember).vm.$emit('add', ' grandma ')
+		await flushPromises()
+
+		expect(wrapper.text()).toContain('There is already a member named grandma.')
+		expect(wrapper.text().match(/Grandma/gi)).toHaveLength(2)
 	})
 
 	it('shows the error message of the server', async () => {

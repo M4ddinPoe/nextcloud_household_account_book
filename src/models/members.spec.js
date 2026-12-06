@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { containsUser, createAdminDraft, createCustomDraft, createUserDraft, fromProjectMember, toMemberRequests } from './members.js'
+import { containsCustomName, containsUser, createAdminDraft, createCustomDraft, createUserDraft, fromProjectMember, toMemberRequests } from './members.js'
 
 describe('members', () => {
 	it('creates the current user as admin draft', () => {
@@ -26,6 +26,13 @@ describe('members', () => {
 
 		expect(containsUser(drafts, 'bob')).toBe(true)
 		expect(containsUser(drafts, 'carol')).toBe(false)
+	})
+
+	it('finds custom member names ignoring case and surrounding spaces', () => {
+		const drafts = [createUserDraft('bob', 'Bob'), createCustomDraft('Grandma')]
+
+		expect(containsCustomName(drafts, ' grandma ')).toBe(true)
+		expect(containsCustomName(drafts, 'Bob')).toBe(false)
 	})
 
 	it('converts drafts to API requests without the admin', () => {
