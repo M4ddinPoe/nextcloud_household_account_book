@@ -1,10 +1,10 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { createPinia } from 'pinia'
+import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AddCustomMember from '../components/AddCustomMember.vue'
 import AddUserMember from '../components/AddUserMember.vue'
 import CreateProjectView from './CreateProjectView.vue'
-import { createProject } from '../services/projectApi.js'
+import { createProject, fetchProjects } from '../services/projectApi.js'
+import { mountWithApp } from '../test/mountWithApp.js'
 
 vi.mock('../services/projectApi.js')
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'alice', displayName: 'Alice' }) }))
@@ -12,9 +12,14 @@ vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'alice', displ
 describe('CreateProjectView', () => {
 	let wrapper = null
 
-	beforeEach(() => {
+	let router = null
+
+	beforeEach(async () => {
 		vi.resetAllMocks()
-		wrapper = mount(CreateProjectView, { attachTo: document.body, global: { plugins: [createPinia()] } })
+		fetchProjects.mockResolvedValue([])
+		const mounted = await mountWithApp(CreateProjectView, { path: '/new' })
+		wrapper = mounted.wrapper
+		router = mounted.router
 	})
 
 	afterEach(() => {
@@ -27,7 +32,7 @@ describe('CreateProjectView', () => {
 		expect(wrapper.text()).toContain('Admin')
 	})
 
-	it('creates the project with Nextcloud users and custom members', async () => {
+	it('creates the project with Nextcloud users and custom members and opens it', async () => {
 		createProject.mockResolvedValue({ id: 1, title: 'Family', members: [] })
 		await wrapper.find('input').setValue('Family')
 		wrapper.findComponent(AddUserMember).vm.$emit('add', { userId: 'bob', displayName: 'Bob' })
@@ -40,6 +45,7 @@ describe('CreateProjectView', () => {
 			title: 'Family',
 			members: [{ type: 'user', userId: 'bob' }, { type: 'custom', displayName: 'Grandma' }],
 		})
+		expect(router.currentRoute.value.fullPath).toBe('/projects/1/dashboard')
 	})
 
 	it('rejects a custom member name that is already used', async () => {

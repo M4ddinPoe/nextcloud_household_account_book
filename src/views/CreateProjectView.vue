@@ -1,7 +1,7 @@
 <template>
 	<form class="create-project" @submit.prevent="submit">
 		<h2>{{ t(APP_ID, 'Create a household account book') }}</h2>
-		<p>{{ t(APP_ID, 'You do not have a household account book yet. Give it a title and add the people who share it.') }}</p>
+		<p>{{ t(APP_ID, 'Give the household account book a title and add the people who share it.') }}</p>
 		<NcTextField
 			v-model="title"
 			:label="t(APP_ID, 'Title')"
@@ -12,9 +12,14 @@
 		<AddUserMember :excludedUserIds="memberUserIds" @add="addUserMember" />
 		<AddCustomMember @add="addCustomMember" />
 		<NcNoteCard v-if="errorMessage" type="error" :text="errorMessage" />
-		<NcButton type="submit" variant="primary" :disabled="!canSubmit">
-			{{ t(APP_ID, 'Create household account book') }}
-		</NcButton>
+		<div class="create-project__actions">
+			<NcButton type="submit" variant="primary" :disabled="!canSubmit">
+				{{ t(APP_ID, 'Create household account book') }}
+			</NcButton>
+			<NcButton v-if="projectStore.firstProject" variant="tertiary" @click="router.back()">
+				{{ t(APP_ID, 'Cancel') }}
+			</NcButton>
+		</div>
 	</form>
 </template>
 
@@ -22,6 +27,7 @@
 import { getCurrentUser } from '@nextcloud/auth'
 import { t } from '@nextcloud/l10n'
 import { computed, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
@@ -30,9 +36,11 @@ import AddUserMember from '../components/AddUserMember.vue'
 import MemberList from '../components/MemberList.vue'
 import { APP_ID } from '../appId.js'
 import { containsCustomName, containsUser, createAdminDraft, createCustomDraft, createUserDraft, toMemberRequests } from '../models/members.js'
+import { ROUTE_DASHBOARD } from '../routeNames.js'
 import { useProjectStore } from '../store/projects.js'
 
 const projectStore = useProjectStore()
+const router = useRouter()
 
 const title = ref('')
 const members = ref([createAdminDraft(getCurrentUser())])
@@ -77,7 +85,8 @@ async function submit() {
 	errorMessage.value = ''
 	isSubmitting.value = true
 	try {
-		await projectStore.addProject({ title: title.value.trim(), members: toMemberRequests(members.value) })
+		const createdProject = await projectStore.addProject({ title: title.value.trim(), members: toMemberRequests(members.value) })
+		await router.push({ name: ROUTE_DASHBOARD, params: { projectId: createdProject.id } })
 	} catch (error) {
 		errorMessage.value = error.response?.data?.message ?? t(APP_ID, 'The household account book could not be created.')
 	} finally {
@@ -94,5 +103,10 @@ async function submit() {
 	max-width: 600px;
 	margin: 0 auto;
 	padding: calc(var(--default-grid-baseline) * 4);
+
+	&__actions {
+		display: flex;
+		gap: calc(var(--default-grid-baseline) * 2);
+	}
 }
 </style>

@@ -53,8 +53,11 @@ src/
   App.vue
   views/                   Seiten (eine pro Route)
   components/              Wiederverwendbare Komponenten
+  router.js, routeNames.js Routen (Hash-History) und ihre Namen
   store/                   Pinia-Stores
   services/                API-Clients (axios über @nextcloud/axios)
+  models/                  Reine Logik ohne Vue (Berechnungen, Rechte, Umwandlungen), gut testbar
+  test/                    Hilfen für Vitest-Tests
 templates/
   main.php                 Mount-Point für das Frontend
 tests/
@@ -68,9 +71,11 @@ Regeln für die Schichten:
 
 - **Controller** enthalten keine Fachlogik und keine Datenbankzugriffe. Rückgabe über `JSONResponse`/`DataResponse`.
 - **Services** kapseln Fachlogik und kennen nur Mapper und Entities. Abhängigkeiten per Konstruktor-Injection.
-- **Mapper** sind die einzige Stelle mit SQL (`IQueryBuilder`). Jede Abfrage filtert nach der `userId` des angemeldeten Users.
+- **Mapper** sind die einzige Stelle mit SQL (`IQueryBuilder`).
+- **Zugriff** auf ein Haushaltsbuch prüft der Service über `ProjectAccess`: lesen dürfen alle Mitglieder, bearbeiten Admins alles und andere Mitglieder nur eigene Einträge.
 - Nur öffentliche Nextcloud-API (`OCP\…`) verwenden, nie interne Klassen (`OC\…`).
-- **Geldbeträge** werden als Ganzzahl in Cent gespeichert und berechnet, nie als Float. Formatierung erst im Frontend.
+- **Geldbeträge** werden als Ganzzahl in Cent gespeichert und berechnet, nie als Float. Umrechnungen (Quartal/Jahr → Monat)
+  summieren zuerst in Cent und runden dann einmal auf ganze Cent. Formatierung erst im Frontend.
 - Datenbanktabellen mit Präfix `hab_` (Nextcloud-Limit für Tabellennamen beachten).
 - Alle Texte im Frontend über `t('household_account_book', '…')` übersetzbar.
 
