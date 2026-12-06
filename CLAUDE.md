@@ -97,6 +97,12 @@ Regeln für die Schichten:
 
 Neue Prüfungen werden in `verify.sh` ergänzt, nicht nur lokal ausgeführt.
 
+Bekannte Abweichungen wegen lokal PHP 8.6 (neuer als von den Werkzeugen unterstützt):
+- `.php-cs-fixer.dist.php` erlaubt mit `setUnsupportedPhpVersionAllowed(true)` den Lauf unter PHP 8.6.
+- Das Composer-Skript `phpmd` läuft mit `error_reporting=7167` (`E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED & ~E_NOTICE & ~E_USER_NOTICE`),
+  weil PHPMDs Abhängigkeit pdepend unter 8.6 Deprecations und Notices ausgibt. Regelverstöße meldet PHPMD weiterhin.
+  Den Wert nicht weiter lockern; sobald PHPMD/pdepend PHP 8.6 unterstützen, wieder entfernen.
+
 ## Nützliche Befehle
 
 ```bash

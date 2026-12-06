@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\HouseholdAccountBook\Service;
+
+use JsonSerializable;
+use OCA\HouseholdAccountBook\Db\Member;
+use OCA\HouseholdAccountBook\Db\Project;
+
+final class ProjectDetails implements JsonSerializable {
+	/**
+	 * @param list<Member> $members
+	 */
+	public function __construct(
+		public readonly Project $project,
+		public readonly array $members,
+	) {
+	}
+
+	/**
+	 * @return array{id: int, title: string, members: list<Member>}
+	 */
+	#[\Override]
+	public function jsonSerialize(): array {
+		return [
+			'id' => $this->project->getId(),
+			'title' => $this->project->getTitle(),
+			'members' => $this->members,
+		];
+	}
+}

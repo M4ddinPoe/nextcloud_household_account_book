@@ -1,20 +1,30 @@
 <template>
 	<NcContent appName="household_account_book">
-		<NcAppNavigation :ariaLabel="navigationLabel" />
 		<NcAppContent>
-			<NcEmptyContent :name="title" :description="description" />
+			<NcLoadingIcon v-if="!projectStore.hasLoaded" :size="64" />
+			<NcNoteCard
+				v-else-if="projectStore.hasLoadError"
+				type="error"
+				:text="t(APP_ID, 'The household account books could not be loaded.')" />
+			<ProjectOverview v-else-if="projectStore.activeProject" :project="projectStore.activeProject" />
+			<CreateProjectView v-else />
 		</NcAppContent>
 	</NcContent>
 </template>
 
 <script setup>
 import { t } from '@nextcloud/l10n'
+import { onMounted } from 'vue'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
-import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
 import NcContent from '@nextcloud/vue/components/NcContent'
-import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
+import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
+import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import CreateProjectView from './views/CreateProjectView.vue'
+import ProjectOverview from './views/ProjectOverview.vue'
+import { APP_ID } from './appId.js'
+import { useProjectStore } from './store/projects.js'
 
-const title = t('household_account_book', 'Household Account Book')
-const navigationLabel = t('household_account_book', 'Household account book navigation')
-const description = t('household_account_book', 'No bookings yet')
+const projectStore = useProjectStore()
+
+onMounted(projectStore.loadProjects)
 </script>
