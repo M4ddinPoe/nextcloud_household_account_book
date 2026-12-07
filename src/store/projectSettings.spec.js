@@ -35,4 +35,12 @@ describe('project settings store', () => {
 
 		expect(projectStore.projectById(5).members.map((member) => member.id)).toEqual([1, 3])
 	})
+
+	it('does not change the project list when the server rejects a change', async () => {
+		removeMember.mockRejectedValue(new Error('forbidden'))
+
+		await expect(settingsStore.removeProjectMember(5, 2)).rejects.toThrow('forbidden')
+
+		expect(projectStore.projectById(5).members).toHaveLength(2)
+	})
 })
