@@ -16,6 +16,11 @@
 				:name="t(APP_ID, 'Overview')"
 				:to="{ name: ROUTE_OVERVIEW, params: { projectId: project.id } }" />
 		</template>
+		<template #footer>
+			<NcAppNavigationItem
+				:name="t(APP_ID, 'Setup')"
+				:to="{ name: ROUTE_SETUP, params: { projectId: project.id } }" />
+		</template>
 	</NcAppNavigation>
 </template>
 
@@ -27,7 +32,7 @@ import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
 import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import { APP_ID } from '../appId.js'
-import { ROUTE_CREATE_PROJECT, ROUTE_DASHBOARD, ROUTE_OVERVIEW } from '../routeNames.js'
+import { ROUTE_CREATE_PROJECT, ROUTE_DASHBOARD, ROUTE_OVERVIEW, ROUTE_SETUP } from '../routeNames.js'
 import { useProjectStore } from '../store/projects.js'
 
 const props = defineProps({

@@ -1,0 +1,77 @@
+<template>
+	<section class="category-settings">
+		<h3>{{ t(APP_ID, 'Categories') }}</h3>
+		<NcNoteCard v-if="errorMessage" type="error" :text="errorMessage" />
+		<p v-if="categoryTree.length === 0" class="category-settings__empty">
+			{{ t(APP_ID, 'No categories yet') }}
+		</p>
+		<ul>
+			<CategoryNode
+				v-for="node in categoryTree"
+				:key="node.id"
+				:node="node"
+				:projectId="projectId"
+				:isAdmin="isAdmin"
+				@error="showError" />
+		</ul>
+		<CategoryNameForm
+			v-if="isAdding"
+			:label="t(APP_ID, 'Name of the category')"
+			:saveName="(name) => categoryStore.addCategory(projectId, null, name)"
+			@done="isAdding = false" />
+		<NcButton v-else-if="isAdmin" @click="isAdding = true">
+			{{ t(APP_ID, 'Add category') }}
+		</NcButton>
+	</section>
+</template>
+
+<script setup>
+import { t } from '@nextcloud/l10n'
+import { computed, ref, watch } from 'vue'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import CategoryNameForm from './CategoryNameForm.vue'
+import CategoryNode from './CategoryNode.vue'
+import { APP_ID } from '../../appId.js'
+import { buildCategoryTree } from '../../models/categoryTree.js'
+import { useCategoryStore } from '../../store/categories.js'
+
+const props = defineProps({
+	projectId: { type: Number, required: true },
+	isAdmin: { type: Boolean, required: true },
+})
+
+const categoryStore = useCategoryStore()
+const isAdding = ref(false)
+const errorMessage = ref('')
+
+const categoryTree = computed(() => buildCategoryTree(categoryStore.categoriesOf(props.projectId)))
+
+watch(() => props.projectId, async (projectId) => {
+	errorMessage.value = ''
+	try {
+		await categoryStore.loadCategories(projectId)
+	} catch (error) {
+		showError(error)
+	}
+}, { immediate: true })
+
+/**
+ * @param {object} error failed request
+ */
+function showError(error) {
+	errorMessage.value = error.response?.data?.message ?? t(APP_ID, 'The categories could not be loaded or changed.')
+}
+</script>
+
+<style scoped lang="scss">
+.category-settings {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--default-grid-baseline) * 2);
+
+	&__empty {
+		color: var(--color-text-maxcontrast);
+	}
+}
+</style>
