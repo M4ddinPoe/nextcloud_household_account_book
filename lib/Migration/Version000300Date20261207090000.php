@@ -47,8 +47,8 @@ class Version000300Date20261207090000 extends SimpleMigrationStep {
 	 */
 	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
-		foreach ($this->projectMapper->findAllIds() as $projectId) {
-			$this->defaultCategories->createFor($projectId);
+		foreach ($this->projectMapper->findAll() as $project) {
+			$this->defaultCategories->createFor($project);
 		}
 	}
 }

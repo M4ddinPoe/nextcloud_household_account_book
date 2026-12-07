@@ -9,6 +9,8 @@
 	"scripts": {
 		"build": "vite build --mode production",
 		"dev": "vite build --mode development --watch",
+		"l10n:build": "node scripts/l10n.mjs build",
+		"l10n:check": "node scripts/l10n.mjs check",
 		"lint": "eslint . && stylelint \"src/**/*.{css,scss,vue}\" --allow-empty-input",
 		"lint:fix": "eslint . --fix && stylelint \"src/**/*.{css,scss,vue}\" --allow-empty-input --fix",
 		"test": "vitest run"

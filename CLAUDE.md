@@ -60,6 +60,10 @@ src/
   test/                    Hilfen für Vitest-Tests
 templates/
   main.php                 Mount-Point für das Frontend
+l10n/
+  de.json                  Gepflegte deutsche Übersetzung (Quelle)
+  de.js, de_DE.*           Daraus erzeugt mit `npm run l10n:build`, nicht von Hand ändern
+scripts/                   Node-Skripte für die Entwicklung (z. B. l10n.mjs)
 tests/
   Unit/                    PHPUnit Unit-Tests (spiegeln die Struktur von lib/)
   Integration/             PHPUnit-Tests gegen eine Nextcloud-Instanz
@@ -82,7 +86,13 @@ Regeln für die Schichten:
   Bewusste Entscheidung: Top-Level-Kategorien haben `parent_id` NULL, das ein Unique-Index nicht vergleicht, und
   Änderungen macht nur der Admin eines Haushaltsbuchs, parallele Duplikate sind daher unwahrscheinlich.
 - Datenbanktabellen mit Präfix `hab_` (Nextcloud-Limit für Tabellennamen beachten).
-- Alle Texte im Frontend über `t('household_account_book', '…')` übersetzbar.
+- **Mehrsprachigkeit (Englisch, Deutsch):** Quelltexte sind Englisch. Alle sichtbaren Texte laufen über
+  `t(APP_ID, '…')`/`n(APP_ID, …)` im Frontend bzw. `$this->l10n->t('…')` im Backend, mit String-Literal als Text,
+  damit `npm run l10n:check` sie findet. Mengenabhängige Texte immer mit `n()` statt `{count}`.
+- Neue oder geänderte Texte in `l10n/de.json` übersetzen (Anrede „du“, gilt auch für `de_DE`) und
+  `npm run l10n:build` ausführen. `verify.sh` meldet fehlende, unbenutzte und veraltete Übersetzungen.
+- **Standardkategorien** stehen englisch in `DefaultCategories` und werden beim Anlegen eines Haushaltsbuchs
+  in der Sprache des Erstellers gespeichert. Danach sind sie normale Daten und werden nicht mehr übersetzt.
 
 ## Tests
 
@@ -100,10 +110,11 @@ Regeln für die Schichten:
 2. PHP-Syntax-Check (`php -l`) und `composer run cs:check` (PHP-CS-Fixer, Dry-Run)
 3. `composer run psalm`
 4. `composer run phpmd` (Methodenlänge, Komplexität)
-5. `npm run lint` (ESLint + Stylelint)
-6. `npm run build` (Vite-Produktionsbuild)
-7. `composer run test:unit` (PHPUnit inkl. `CodeSizeTest`)
-8. `npm run test` (Vitest)
+5. `composer run test:unit` (PHPUnit inkl. `CodeSizeTest`)
+6. `npm run lint` (ESLint + Stylelint)
+7. `npm run l10n:check` (Übersetzungen vollständig und aktuell)
+8. `npm run build` (Vite-Produktionsbuild)
+9. `npm run test` (Vitest)
 
 Neue Prüfungen werden in `verify.sh` ergänzt, nicht nur lokal ausgeführt.
 
@@ -120,4 +131,5 @@ Bekannte Abweichungen wegen lokal PHP 8.6 (neuer als von den Werkzeugen unterst�
 composer run cs:fix         # PHP-Code-Style automatisch korrigieren
 npm run lint:fix            # ESLint-Fehler automatisch korrigieren
 npm run dev                 # Frontend im Watch-Modus bauen
+npm run l10n:build          # Übersetzungsdateien aus l10n/de.json erzeugen
 ```

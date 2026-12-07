@@ -47,7 +47,7 @@ class ProjectServiceTest extends TestCase {
 		$this->memberResolver->method('resolve')->willReturn([$admin]);
 		$this->projectMapper->method('insert')->willReturnCallback(fn (Project $project) => $this->withId($project, 7));
 		$this->memberMapper->expects($this->once())->method('insert')->with($admin);
-		$this->defaultCategories->expects($this->once())->method('createFor')->with(7);
+		$this->defaultCategories->expects($this->once())->method('createFor')->with($this->callback(fn (Project $project) => $project->getId() === 7));
 		$this->db->expects($this->once())->method('commit');
 
 		$details = $this->projectService->create('  Family  ', 'alice', []);

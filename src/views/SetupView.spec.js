@@ -97,7 +97,7 @@ describe('SetupView', () => {
 		await button(wrapper.find('.category-node'), 'Delete').trigger('click')
 		await flushPromises()
 
-		expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining('1 subcategories'))
+		expect(window.confirm).toHaveBeenCalledWith('Delete the category Transport and its subcategory?')
 		expect(wrapper.text()).not.toContain('Transport')
 	})
 

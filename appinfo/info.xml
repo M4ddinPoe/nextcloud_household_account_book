@@ -3,8 +3,11 @@
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
 	<id>household_account_book</id>
 	<name>Household Account Book</name>
+	<name lang="de">Haushaltsbuch</name>
 	<summary>Track household income and expenses</summary>
+	<summary lang="de">Einnahmen und Ausgaben des Haushalts im Blick behalten</summary>
 	<description><![CDATA[A household account book for Nextcloud to record and evaluate income and expenses.]]></description>
+	<description lang="de"><![CDATA[Ein Haushaltsbuch für Nextcloud, um Einnahmen und Ausgaben zu erfassen und auszuwerten.]]></description>
 	<version>0.3.0</version>
 	<licence>agpl</licence>
 	<author>Martin Pöpel</author>
