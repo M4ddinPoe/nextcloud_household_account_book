@@ -55,4 +55,18 @@ class FixedEntryMapper extends QBMapper {
 			->andWhere($query->expr()->eq('member_id', $query->createNamedParameter($memberId, IQueryBuilder::PARAM_INT)));
 		$query->executeStatement();
 	}
+
+	/**
+	 * Removes the given categories from all entries; the entries themselves are kept.
+	 *
+	 * @param list<int> $categoryIds
+	 */
+	public function unassignCategories(int $projectId, array $categoryIds): void {
+		$query = $this->db->getQueryBuilder();
+		$query->update(self::TABLE_NAME)
+			->set('category_id', $query->createNamedParameter(null, IQueryBuilder::PARAM_NULL))
+			->where($query->expr()->eq('project_id', $query->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->in('category_id', $query->createNamedParameter($categoryIds, IQueryBuilder::PARAM_INT_ARRAY)));
+		$query->executeStatement();
+	}
 }

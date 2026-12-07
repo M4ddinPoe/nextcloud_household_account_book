@@ -16,7 +16,7 @@ final class FixedEntryInput {
 		public readonly int $amountCents,
 		public readonly FixedEntryType $type,
 		public readonly ?int $memberId,
+		public readonly ?int $categoryId = null,
 	) {
 	}
-
 }

@@ -17,11 +17,11 @@ class FixedEntryInputParser {
 	) {
 	}
 
-	public function parse(string $title, int $amountCents, string $type, ?int $memberId): FixedEntryInput {
+	public function parse(string $title, int $amountCents, string $type, ?int $memberId, ?int $categoryId = null): FixedEntryInput {
 		$entryType = FixedEntryType::tryFrom($type);
 		if ($entryType === null) {
 			throw new InvalidFixedEntryException($this->l10n->t('Unknown entry type: %s', [$type]));
 		}
-		return new FixedEntryInput(trim($title), $amountCents, $entryType, $memberId);
+		return new FixedEntryInput(trim($title), $amountCents, $entryType, $memberId, $categoryId);
 	}
 }

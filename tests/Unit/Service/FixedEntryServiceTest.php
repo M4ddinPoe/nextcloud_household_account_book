@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Tests\Unit\Service;
 
+use OCA\HouseholdAccountBook\Db\CategoryMapper;
 use OCA\HouseholdAccountBook\Db\FixedEntry;
 use OCA\HouseholdAccountBook\Db\FixedEntryMapper;
 use OCA\HouseholdAccountBook\Db\FixedEntryType;
@@ -41,7 +42,7 @@ class FixedEntryServiceTest extends TestCase {
 		$this->memberMapper->method('findInProject')->willReturnCallback(fn (int $memberId) => $memberId === 1 ? TestMembers::admin() : TestMembers::member());
 		$l10n = $this->createTranslatingL10n();
 		$projectAccess = new ProjectAccess($this->memberMapper, $l10n);
-		$validator = new FixedEntryValidator($this->memberMapper, $l10n);
+		$validator = new FixedEntryValidator($this->memberMapper, $this->createMock(CategoryMapper::class), $l10n);
 		$this->fixedEntryService = new FixedEntryService($this->fixedEntryMapper, $validator, $projectAccess, $l10n);
 	}
 

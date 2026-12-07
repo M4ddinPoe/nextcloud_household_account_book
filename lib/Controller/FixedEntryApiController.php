@@ -38,18 +38,18 @@ class FixedEntryApiController extends Controller {
 
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'POST', url: self::ENTRIES_URL)]
-	public function create(int $projectId, string $title = '', int $amountCents = 0, string $type = '', ?int $memberId = null): JSONResponse {
-		return $this->respond(function () use ($projectId, $title, $amountCents, $type, $memberId) {
-			$input = $this->inputParser->parse($title, $amountCents, $type, $memberId);
+	public function create(int $projectId, string $title = '', int $amountCents = 0, string $type = '', ?int $memberId = null, ?int $categoryId = null): JSONResponse {
+		return $this->respond(function () use ($projectId, $title, $amountCents, $type, $memberId, $categoryId) {
+			$input = $this->inputParser->parse($title, $amountCents, $type, $memberId, $categoryId);
 			return $this->fixedEntryService->create($projectId, $this->currentUserId(), $input);
 		}, Http::STATUS_CREATED);
 	}
 
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'PUT', url: self::ENTRY_URL)]
-	public function update(int $projectId, int $entryId, string $title = '', int $amountCents = 0, string $type = '', ?int $memberId = null): JSONResponse {
-		return $this->respond(function () use ($projectId, $entryId, $title, $amountCents, $type, $memberId) {
-			$input = $this->inputParser->parse($title, $amountCents, $type, $memberId);
+	public function update(int $projectId, int $entryId, string $title = '', int $amountCents = 0, string $type = '', ?int $memberId = null, ?int $categoryId = null): JSONResponse {
+		return $this->respond(function () use ($projectId, $entryId, $title, $amountCents, $type, $memberId, $categoryId) {
+			$input = $this->inputParser->parse($title, $amountCents, $type, $memberId, $categoryId);
 			return $this->fixedEntryService->update($projectId, $entryId, $this->currentUserId(), $input);
 		});
 	}
