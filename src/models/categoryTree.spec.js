@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCategoryTree, countDescendants } from './categoryTree.js'
+import { buildCategoryTree, categoryOptions, countDescendants } from './categoryTree.js'
 
 const categories = [
 	{ id: 4, parentId: null, name: 'Transport' },
@@ -30,5 +30,15 @@ describe('category tree', () => {
 
 		expect(countDescendants(leben)).toBe(0)
 		expect(countDescendants(transport)).toBe(3)
+	})
+
+	it('lists options in tree order with their depth', () => {
+		expect(categoryOptions(categories)).toEqual([
+			{ id: 1, label: 'Leben', depth: 0 },
+			{ id: 4, label: 'Transport', depth: 0 },
+			{ id: 5, label: 'Auto', depth: 1 },
+			{ id: 7, label: 'Tanken', depth: 2 },
+			{ id: 6, label: 'Werkstatt', depth: 2 },
+		])
 	})
 })

@@ -6,6 +6,7 @@ namespace OCA\HouseholdAccountBook\Tests\Unit\Service;
 
 use OCA\HouseholdAccountBook\Db\Category;
 use OCA\HouseholdAccountBook\Db\CategoryMapper;
+use OCA\HouseholdAccountBook\Db\FixedEntryMapper;
 use OCA\HouseholdAccountBook\Db\MemberMapper;
 use OCA\HouseholdAccountBook\Exception\AccessDeniedException;
 use OCA\HouseholdAccountBook\Exception\InvalidCategoryException;
@@ -15,6 +16,7 @@ use OCA\HouseholdAccountBook\Service\CategoryValidator;
 use OCA\HouseholdAccountBook\Service\ProjectAccess;
 use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesTranslatingL10n;
 use OCA\HouseholdAccountBook\Tests\Unit\Support\TestMembers;
+use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -24,6 +26,8 @@ class CategoryServiceTest extends TestCase {
 	private const PROJECT_ID = TestMembers::PROJECT_ID;
 
 	private CategoryMapper&MockObject $categoryMapper;
+	private FixedEntryMapper&MockObject $fixedEntryMapper;
+	private IDBConnection&MockObject $db;
 	private CategoryService $service;
 
 	protected function setUp(): void {
@@ -38,7 +42,9 @@ class CategoryServiceTest extends TestCase {
 		$memberMapper = $this->createMock(MemberMapper::class);
 		$memberMapper->method('findMembership')->willReturnCallback(fn (int $projectId, string $userId) => $userId === 'alice' ? TestMembers::admin() : TestMembers::member());
 		$l10n = $this->createTranslatingL10n();
-		$this->service = new CategoryService($this->categoryMapper, new CategoryValidator($l10n), new ProjectAccess($memberMapper, $l10n), $l10n);
+		$this->fixedEntryMapper = $this->createMock(FixedEntryMapper::class);
+		$this->db = $this->createMock(IDBConnection::class);
+		$this->service = new CategoryService($this->categoryMapper, $this->fixedEntryMapper, new CategoryValidator($l10n), new ProjectAccess($memberMapper, $l10n), $l10n, $this->db);
 	}
 
 	public function testMembersCanReadCategories(): void {
@@ -84,6 +90,25 @@ class CategoryServiceTest extends TestCase {
 		$this->categoryMapper->expects($this->once())->method('deleteByIds')->with(self::PROJECT_ID, [1, 2, 3]);
 
 		$this->assertSame([1, 2, 3], $this->service->delete(self::PROJECT_ID, 'alice', 1));
+	}
+
+	public function testDeleteKeepsEntriesWithoutCategoryInOneTransaction(): void {
+		$this->categoryMapper->method('findInProject')->willReturn($this->category(2, 1, 'Auto'));
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->fixedEntryMapper->expects($this->once())->method('unassignCategories')->with(self::PROJECT_ID, [2, 3]);
+		$this->db->expects($this->once())->method('commit');
+
+		$this->service->delete(self::PROJECT_ID, 'alice', 2);
+	}
+
+	public function testDeleteRollsBackWhenDeletingFails(): void {
+		$this->categoryMapper->method('findInProject')->willReturn($this->category(2, 1, 'Auto'));
+		$this->categoryMapper->method('deleteByIds')->willThrowException(new \RuntimeException('database gone'));
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+		$this->expectException(\RuntimeException::class);
+
+		$this->service->delete(self::PROJECT_ID, 'alice', 2);
 	}
 
 	public function testDeleteRejectsUnknownCategory(): void {

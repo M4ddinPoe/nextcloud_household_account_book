@@ -22,6 +22,8 @@ use OCP\DB\Types;
  * @method void setTitle(string $title)
  * @method int getAmountCents()
  * @method void setAmountCents(int $amountCents)
+ * @method int|null getCategoryId()
+ * @method void setCategoryId(?int $categoryId)
  */
 class FixedEntry extends Entity implements JsonSerializable {
 	protected int $projectId = 0;
@@ -29,6 +31,7 @@ class FixedEntry extends Entity implements JsonSerializable {
 	protected string $type = '';
 	protected string $title = '';
 	protected int $amountCents = 0;
+	protected ?int $categoryId = null;
 
 	public function __construct() {
 		$this->addType('projectId', Types::INTEGER);
@@ -36,10 +39,11 @@ class FixedEntry extends Entity implements JsonSerializable {
 		$this->addType('type', Types::STRING);
 		$this->addType('title', Types::STRING);
 		$this->addType('amountCents', Types::INTEGER);
+		$this->addType('categoryId', Types::INTEGER);
 	}
 
 	/**
-	 * @return array{id: int, memberId: int|null, type: string, title: string, amountCents: int}
+	 * @return array{id: int, memberId: int|null, type: string, title: string, amountCents: int, categoryId: int|null}
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
@@ -49,6 +53,7 @@ class FixedEntry extends Entity implements JsonSerializable {
 			'type' => $this->getType(),
 			'title' => $this->getTitle(),
 			'amountCents' => $this->getAmountCents(),
+			'categoryId' => $this->getCategoryId(),
 		];
 	}
 }

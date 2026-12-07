@@ -6,7 +6,9 @@ namespace OCA\HouseholdAccountBook\Service;
 
 use OCA\HouseholdAccountBook\Db\Category;
 use OCA\HouseholdAccountBook\Db\CategoryMapper;
+use OCA\HouseholdAccountBook\Db\FixedEntryMapper;
 use OCA\HouseholdAccountBook\Exception\NotFoundException;
+use OCP\IDBConnection;
 use OCP\IL10N;
 
 /**
@@ -15,9 +17,11 @@ use OCP\IL10N;
 class CategoryService {
 	public function __construct(
 		private CategoryMapper $categoryMapper,
+		private FixedEntryMapper $fixedEntryMapper,
 		private CategoryValidator $validator,
 		private ProjectAccess $projectAccess,
 		private IL10N $l10n,
+		private IDBConnection $db,
 	) {
 	}
 
@@ -45,7 +49,7 @@ class CategoryService {
 	}
 
 	/**
-	 * Deletes the category together with all its subcategories.
+	 * Deletes the category together with all its subcategories. Entries keep existing without category.
 	 *
 	 * @return list<int> ids of all deleted categories
 	 */
@@ -54,8 +58,16 @@ class CategoryService {
 		$this->findCategory($projectId, $categoryId);
 		$categoryTree = new CategoryTree($this->categoryMapper->findAllForProject($projectId));
 		$deletedIds = $categoryTree->subtreeIds($categoryId);
-		$this->categoryMapper->deleteByIds($projectId, $deletedIds);
-		return $deletedIds;
+		$this->db->beginTransaction();
+		try {
+			$this->fixedEntryMapper->unassignCategories($projectId, $deletedIds);
+			$this->categoryMapper->deleteByIds($projectId, $deletedIds);
+			$this->db->commit();
+			return $deletedIds;
+		} catch (\Throwable $exception) {
+			$this->db->rollBack();
+			throw $exception;
+		}
 	}
 
 	private function findCategory(int $projectId, int $categoryId): Category {

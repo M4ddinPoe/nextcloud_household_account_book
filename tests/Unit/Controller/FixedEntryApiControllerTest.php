@@ -39,10 +39,10 @@ class FixedEntryApiControllerTest extends TestCase {
 		$entry = new FixedEntry();
 		$this->fixedEntryService->expects($this->once())
 			->method('create')
-			->with(5, 'alice', new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, null))
+			->with(5, 'alice', new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, null, 3))
 			->willReturn($entry);
 
-		$response = $this->controller->create(5, 'Rent', 95000, 'monthly_expense', null);
+		$response = $this->controller->create(5, 'Rent', 95000, 'monthly_expense', null, 3);
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
 		$this->assertSame($entry, $response->getData());

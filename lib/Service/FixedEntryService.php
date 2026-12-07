@@ -65,5 +65,6 @@ class FixedEntryService {
 		$entry->setAmountCents($input->amountCents);
 		$entry->setType($input->type->value);
 		$entry->setMemberId($input->memberId);
+		$entry->setCategoryId($input->categoryId);
 	}
 }

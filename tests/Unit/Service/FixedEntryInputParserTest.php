@@ -25,6 +25,13 @@ class FixedEntryInputParserTest extends TestCase {
 		$this->assertSame('Rent', $input->title);
 		$this->assertSame(FixedEntryType::MonthlyExpense, $input->type);
 		$this->assertNull($input->memberId);
+		$this->assertNull($input->categoryId);
+	}
+
+	public function testKeepsCategory(): void {
+		$input = $this->parser->parse('Rent', 95000, 'monthly_expense', 2, 7);
+
+		$this->assertSame(7, $input->categoryId);
 	}
 
 	public function testRejectsUnknownTypeWithTranslatedMessage(): void {

@@ -9,6 +9,7 @@
 			:entryType="section.entryType"
 			:entries="entries.filter((entry) => entry.type === section.entryType)"
 			:members="project.members"
+			:categories="categories"
 			:membership="membership"
 			:saveEntry="saveEntry"
 			:removeEntry="removeEntry" />
@@ -26,6 +27,7 @@ import SummarySection from '../components/overview/SummarySection.vue'
 import { APP_ID } from '../appId.js'
 import { ENTRY_TYPE_INCOME, ENTRY_TYPE_MONTHLY_EXPENSE, ENTRY_TYPE_QUARTERLY_EXPENSE, ENTRY_TYPE_YEARLY_EXPENSE } from '../models/entryTypes.js'
 import { findMembership } from '../models/permissions.js'
+import { useCategoryStore } from '../store/categories.js'
 import { useFixedEntryStore } from '../store/fixedEntries.js'
 import { useProjectStore } from '../store/projects.js'
 
@@ -35,6 +37,7 @@ const props = defineProps({
 
 const projectStore = useProjectStore()
 const fixedEntryStore = useFixedEntryStore()
+const categoryStore = useCategoryStore()
 const hasLoadError = ref(false)
 
 const sections = [
@@ -47,11 +50,12 @@ const sections = [
 const project = computed(() => projectStore.projectById(props.projectId))
 const membership = computed(() => findMembership(project.value, getCurrentUser()?.uid))
 const entries = computed(() => fixedEntryStore.entriesOf(props.projectId))
+const categories = computed(() => categoryStore.categoriesOf(props.projectId))
 
 watch(() => props.projectId, async (projectId) => {
 	hasLoadError.value = false
 	try {
-		await fixedEntryStore.loadEntries(projectId)
+		await Promise.all([fixedEntryStore.loadEntries(projectId), categoryStore.loadCategories(projectId)])
 	} catch {
 		hasLoadError.value = true
 	}

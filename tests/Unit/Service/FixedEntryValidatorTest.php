@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Tests\Unit\Service;
 
+use OCA\HouseholdAccountBook\Db\Category;
+use OCA\HouseholdAccountBook\Db\CategoryMapper;
 use OCA\HouseholdAccountBook\Db\FixedEntryType;
 use OCA\HouseholdAccountBook\Db\MemberMapper;
 use OCA\HouseholdAccountBook\Exception\InvalidFixedEntryException;
@@ -22,13 +24,28 @@ class FixedEntryValidatorTest extends TestCase {
 	protected function setUp(): void {
 		$memberMapper = $this->createMock(MemberMapper::class);
 		$memberMapper->method('findInProject')->willReturnCallback(fn (int $memberId) => $memberId === 1 ? TestMembers::admin() : null);
-		$this->validator = new FixedEntryValidator($memberMapper, $this->createTranslatingL10n());
+		$categoryMapper = $this->createMock(CategoryMapper::class);
+		$categoryMapper->method('findInProject')->willReturnCallback(fn (int $categoryId) => $categoryId === 3 ? Category::create(5, null, 'Life') : null);
+		$this->validator = new FixedEntryValidator($memberMapper, $categoryMapper, $this->createTranslatingL10n());
 	}
 
 	public function testAcceptsEntryOfMember(): void {
 		$this->expectNotToPerformAssertions();
 
 		$this->validator->validate(5, new FixedEntryInput('Salary', 300000, FixedEntryType::Income, 1));
+	}
+
+	public function testAcceptsCategoryOfTheProject(): void {
+		$this->expectNotToPerformAssertions();
+
+		$this->validator->validate(5, new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, null, 3));
+	}
+
+	public function testRejectsCategoryOfAnotherProject(): void {
+		$this->expectException(InvalidFixedEntryException::class);
+		$this->expectExceptionMessage('The category does not exist.');
+
+		$this->validator->validate(5, new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, null, 99));
 	}
 
 	public function testAcceptsExactlyOneMillionEuros(): void {
