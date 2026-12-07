@@ -55,6 +55,18 @@ class DefaultCategoriesTest extends TestCase {
 		$this->assertSame('Miscellaneous', end($this->created)[2]);
 	}
 
+	public function testUsesTheServerLanguageWhenTheCreatorNoLongerExists(): void {
+		$userManager = $this->createMock(IUserManager::class);
+		$userManager->method('get')->with('alice')->willReturn(null);
+		$l10nFactory = $this->createMock(IFactory::class);
+		$l10nFactory->expects($this->once())->method('getUserLanguage')->with(null)->willReturn('de');
+		$l10nFactory->method('get')->with('household_account_book', 'de')->willReturn($this->createL10nFor('de'));
+
+		(new DefaultCategories($this->createRecordingMapper(), $l10nFactory, $userManager))->createFor($this->createProject());
+
+		$this->assertSame('Leben', $this->created[0][2]);
+	}
+
 	private function createDefaultsInLanguage(string $language): void {
 		$creator = $this->createMock(IUser::class);
 		$userManager = $this->createMock(IUserManager::class);
