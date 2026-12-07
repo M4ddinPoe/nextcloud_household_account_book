@@ -10,6 +10,7 @@
 			:label="t(APP_ID, 'Amount in €')"
 			inputmode="decimal"
 			required />
+		<CategorySelect v-model="categoryId" :categories="categories" />
 		<NcSelect
 			v-model="selectedMember"
 			:options="options"
@@ -34,6 +35,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import CategorySelect from './CategorySelect.vue'
 import { APP_ID } from '../../appId.js'
 import { initialMemberOption, memberIdOfOption, memberOptions } from '../../models/memberOptions.js'
 import { centsToInputText, parseAmountToCents } from '../../models/money.js'
@@ -42,6 +44,7 @@ const props = defineProps({
 	entry: { type: Object, default: null },
 	entryType: { type: String, required: true },
 	members: { type: Array, required: true },
+	categories: { type: Array, required: true },
 	membership: { type: Object, default: null },
 	saveEntry: { type: Function, required: true },
 })
@@ -51,9 +54,24 @@ const emit = defineEmits(['done'])
 const options = memberOptions(props.membership, props.members, t(APP_ID, 'Shared'))
 const title = ref(props.entry?.title ?? '')
 const amountText = ref(props.entry ? centsToInputText(props.entry.amountCents) : '')
+const categoryId = ref(props.entry?.categoryId ?? null)
 const selectedMember = ref(initialMemberOption(options, props.entry?.memberId, props.membership))
 const errorMessage = ref('')
 const isSaving = ref(false)
+
+/**
+ * @param {number} amountCents validated amount
+ * @return {object} values of the entry as the API expects them
+ */
+function entryValues(amountCents) {
+	return {
+		title: title.value.trim(),
+		amountCents,
+		type: props.entryType,
+		memberId: memberIdOfOption(selectedMember.value),
+		categoryId: categoryId.value,
+	}
+}
 
 /**
  * Validates the amount locally, saves the entry and closes the form on success.
@@ -66,7 +84,7 @@ async function submit() {
 	}
 	isSaving.value = true
 	try {
-		await props.saveEntry({ title: title.value.trim(), amountCents, type: props.entryType, memberId: memberIdOfOption(selectedMember.value) })
+		await props.saveEntry(entryValues(amountCents))
 		emit('done')
 	} catch (error) {
 		errorMessage.value = error.response?.data?.message ?? t(APP_ID, 'The entry could not be saved.')

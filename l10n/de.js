@@ -2,9 +2,9 @@ OC.L10N.register(
 	"household_account_book",
 	{
 		"%s is already a member.": "%s ist bereits Mitglied.",
-		"_Delete the category {name} and its subcategory?_::_Delete the category {name} and its %n subcategories?_": [
-			"Kategorie {name} und ihre Unterkategorie löschen?",
-			"Kategorie {name} und ihre %n Unterkategorien löschen?"
+		"_Delete the category {name} and its subcategory? Their entries will be kept without a category._::_Delete the category {name} and its %n subcategories? Their entries will be kept without a category._": [
+			"Kategorie {name} und ihre Unterkategorie löschen? Ihre Einträge bleiben ohne Kategorie erhalten.",
+			"Kategorie {name} und ihre %n Unterkategorien löschen? Ihre Einträge bleiben ohne Kategorie erhalten."
 		],
 		"Add": "Hinzufügen",
 		"Add category": "Kategorie hinzufügen",
@@ -12,6 +12,7 @@ OC.L10N.register(
 		"Add Nextcloud user": "Nextcloud-Benutzer hinzufügen",
 		"Add subcategory": "Unterkategorie hinzufügen",
 		"Admin": "Admin",
+		"Amount": "Betrag",
 		"Amount in €": "Betrag in €",
 		"Balance": "Saldo",
 		"Balance per month": "Saldo pro Monat",
@@ -19,6 +20,7 @@ OC.L10N.register(
 		"Cancel": "Abbrechen",
 		"Car": "Auto",
 		"Categories": "Kategorien",
+		"Category": "Kategorie",
 		"Category name": "Kategoriename",
 		"Category names must be between 1 and 255 characters long.": "Kategorienamen müssen zwischen 1 und 255 Zeichen lang sein.",
 		"Create a household account book": "Haushaltsbuch anlegen",
@@ -26,7 +28,7 @@ OC.L10N.register(
 		"Custom member": "Mitglied ohne Konto",
 		"Dashboard": "Dashboard",
 		"Delete": "Löschen",
-		"Delete the category {name}?": "Kategorie {name} löschen?",
+		"Delete the category {name}? Its entries will be kept without a category.": "Kategorie {name} löschen? Ihre Einträge bleiben ohne Kategorie erhalten.",
 		"Edit": "Bearbeiten",
 		"Entertainment": "Unterhaltung",
 		"Equipment": "Ausrüstung",
@@ -59,6 +61,7 @@ OC.L10N.register(
 		"New household account book": "Neues Haushaltsbuch",
 		"Newspapers/Magazines": "Zeitungen/Magazine",
 		"No categories yet": "Noch keine Kategorien",
+		"No category": "Keine Kategorie",
 		"No entries yet": "Noch keine Einträge",
 		"Only the admin can change the setup.": "Nur der Admin kann das Setup ändern.",
 		"Overview": "Übersicht",
