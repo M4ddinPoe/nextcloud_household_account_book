@@ -10,20 +10,25 @@ use OCA\HouseholdAccountBook\Db\MemberRole;
 use OCA\HouseholdAccountBook\Db\Project;
 use OCA\HouseholdAccountBook\Db\ProjectMapper;
 use OCA\HouseholdAccountBook\Exception\InvalidProjectException;
+use OCA\HouseholdAccountBook\Service\DefaultCategories;
 use OCA\HouseholdAccountBook\Service\MemberResolver;
 use OCA\HouseholdAccountBook\Service\ProjectService;
+use OCA\HouseholdAccountBook\Service\ProjectTitleValidator;
+use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesTranslatingL10n;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IDBConnection;
-use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 class ProjectServiceTest extends TestCase {
+	use CreatesTranslatingL10n;
+
 	private ProjectMapper&MockObject $projectMapper;
 	private MemberMapper&MockObject $memberMapper;
 	private MemberResolver&MockObject $memberResolver;
 	private IDBConnection&MockObject $db;
+	private DefaultCategories&MockObject $defaultCategories;
 	private ProjectService $projectService;
 
 	protected function setUp(): void {
@@ -31,9 +36,10 @@ class ProjectServiceTest extends TestCase {
 		$this->memberMapper = $this->createMock(MemberMapper::class);
 		$this->memberResolver = $this->createMock(MemberResolver::class);
 		$this->db = $this->createMock(IDBConnection::class);
+		$this->defaultCategories = $this->createMock(DefaultCategories::class);
 		$timeFactory = $this->createMock(ITimeFactory::class);
 		$timeFactory->method('getTime')->willReturn(1765000000);
-		$this->projectService = new ProjectService($this->projectMapper, $this->memberMapper, $this->memberResolver, $this->db, $timeFactory, $this->createMock(IL10N::class));
+		$this->projectService = new ProjectService($this->projectMapper, $this->memberMapper, $this->memberResolver, $this->db, $timeFactory, new ProjectTitleValidator($this->createTranslatingL10n()), $this->defaultCategories);
 	}
 
 	public function testCreateSavesProjectAndMembersInTransaction(): void {
@@ -41,6 +47,7 @@ class ProjectServiceTest extends TestCase {
 		$this->memberResolver->method('resolve')->willReturn([$admin]);
 		$this->projectMapper->method('insert')->willReturnCallback(fn (Project $project) => $this->withId($project, 7));
 		$this->memberMapper->expects($this->once())->method('insert')->with($admin);
+		$this->defaultCategories->expects($this->once())->method('createFor')->with(7);
 		$this->db->expects($this->once())->method('commit');
 
 		$details = $this->projectService->create('  Family  ', 'alice', []);
