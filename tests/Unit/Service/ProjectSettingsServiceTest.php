@@ -11,6 +11,7 @@ use OCA\HouseholdAccountBook\Db\ProjectMapper;
 use OCA\HouseholdAccountBook\Exception\AccessDeniedException;
 use OCA\HouseholdAccountBook\Exception\InvalidProjectException;
 use OCA\HouseholdAccountBook\Exception\NotFoundException;
+use OCA\HouseholdAccountBook\Service\ExpenseInvolvement;
 use OCA\HouseholdAccountBook\Service\MemberInput;
 use OCA\HouseholdAccountBook\Service\MemberResolver;
 use OCA\HouseholdAccountBook\Service\ProjectAccess;
@@ -32,6 +33,7 @@ class ProjectSettingsServiceTest extends TestCase {
 	private ProjectMapper&MockObject $projectMapper;
 	private MemberMapper&MockObject $memberMapper;
 	private FixedEntryMapper&MockObject $fixedEntryMapper;
+	private ExpenseInvolvement&MockObject $expenseInvolvement;
 	private IDBConnection&MockObject $db;
 	private ProjectSettingsService $service;
 
@@ -46,10 +48,12 @@ class ProjectSettingsServiceTest extends TestCase {
 		$this->memberMapper->method('findAllForProject')->willReturn([TestMembers::admin(), TestMembers::member()]);
 		$this->memberMapper->method('insert')->willReturnArgument(0);
 		$this->fixedEntryMapper = $this->createMock(FixedEntryMapper::class);
+		$this->expenseInvolvement = $this->createMock(ExpenseInvolvement::class);
 		$this->db = $this->createMock(IDBConnection::class);
 		$l10n = $this->createTranslatingL10n();
 		$this->service = new ProjectSettingsService(
 			$this->projectMapper, $this->memberMapper, $this->fixedEntryMapper, new MemberResolver($this->createUserManager(), $l10n),
+			$this->expenseInvolvement,
 			new ProjectTitleValidator($l10n), new ProjectAccess($this->memberMapper, $l10n), $this->db, $l10n,
 		);
 	}
@@ -100,6 +104,15 @@ class ProjectSettingsServiceTest extends TestCase {
 		$this->expectException(InvalidProjectException::class);
 
 		$this->service->removeMember(self::PROJECT_ID, 'alice', 1);
+	}
+
+	public function testMemberWithVariableExpensesCannotBeRemoved(): void {
+		$this->memberMapper->method('findInProject')->willReturn(TestMembers::member());
+		$this->expenseInvolvement->method('isInvolved')->with(self::PROJECT_ID, 2)->willReturn(true);
+		$this->memberMapper->expects($this->never())->method('delete');
+		$this->expectException(InvalidProjectException::class);
+
+		$this->service->removeMember(self::PROJECT_ID, 'alice', 2);
 	}
 
 	public function testRemovingUnknownMemberFails(): void {

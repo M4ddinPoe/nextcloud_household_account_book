@@ -6,6 +6,7 @@ namespace OCA\HouseholdAccountBook\Service;
 
 use OCA\HouseholdAccountBook\Db\Category;
 use OCA\HouseholdAccountBook\Db\CategoryMapper;
+use OCA\HouseholdAccountBook\Db\ExpenseMapper;
 use OCA\HouseholdAccountBook\Db\FixedEntryMapper;
 use OCA\HouseholdAccountBook\Exception\NotFoundException;
 use OCP\IDBConnection;
@@ -18,6 +19,7 @@ class CategoryService {
 	public function __construct(
 		private CategoryMapper $categoryMapper,
 		private FixedEntryMapper $fixedEntryMapper,
+		private ExpenseMapper $expenseMapper,
 		private CategoryValidator $validator,
 		private ProjectAccess $projectAccess,
 		private IL10N $l10n,
@@ -61,6 +63,7 @@ class CategoryService {
 		$this->db->beginTransaction();
 		try {
 			$this->fixedEntryMapper->unassignCategories($projectId, $deletedIds);
+			$this->expenseMapper->unassignCategories($projectId, $deletedIds);
 			$this->categoryMapper->deleteByIds($projectId, $deletedIds);
 			$this->db->commit();
 			return $deletedIds;

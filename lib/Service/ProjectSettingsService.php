@@ -22,6 +22,7 @@ class ProjectSettingsService {
 		private MemberMapper $memberMapper,
 		private FixedEntryMapper $fixedEntryMapper,
 		private MemberResolver $memberResolver,
+		private ExpenseInvolvement $expenseInvolvement,
 		private ProjectTitleValidator $titleValidator,
 		private ProjectAccess $projectAccess,
 		private IDBConnection $db,
@@ -46,6 +47,7 @@ class ProjectSettingsService {
 
 	/**
 	 * Removes a member; the member's fixed entries remain as entries of the whole household.
+	 * Members who paid or share variable expenses cannot be removed.
 	 */
 	public function removeMember(int $projectId, string $userId, int $memberId): Member {
 		$this->projectAccess->requireAdmin($projectId, $userId);
@@ -55,6 +57,9 @@ class ProjectSettingsService {
 		}
 		if ($member->isAdmin()) {
 			throw new InvalidProjectException($this->l10n->t('The admin cannot be removed.'));
+		}
+		if ($this->expenseInvolvement->isInvolved($projectId, $memberId)) {
+			throw new InvalidProjectException($this->l10n->t('The member paid or shares variable expenses and cannot be removed.'));
 		}
 		$this->db->beginTransaction();
 		try {
