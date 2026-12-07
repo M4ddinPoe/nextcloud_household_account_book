@@ -16,14 +16,34 @@ class DefaultCategories {
 	private const CATEGORY_TREE = [
 		'Leben' => [
 			'Wohnung' => [],
-			'Versicherung' => [],
+			'Versicherungen' => [],
 		],
 		'Transport' => [
 			'Auto' => [
 				'Tanken' => [],
 				'Werkstatt' => [],
+				'Versicherung' => [],
 			],
+			'Bus & Bahn' => [],
 		],
+		'Allgemein' => [],
+		'Lernen / Weiterbildung' => [],
+		'Party' => [
+			'Geschenke' => [],
+		],
+		'Restaurant' => [
+			'Lieferdienst' => [],
+		],
+		'Sport' => [
+			'Ausrüstung' => [],
+			'Abos / Eintritte' => [],
+		],
+		'Unterhaltung' => [
+			'Streaming' => [],
+			'Musik' => [],
+			'Zeitungen/Magazine' => [],
+		],
+		'Sonstiges' => [],
 	];
 
 	public function __construct(
