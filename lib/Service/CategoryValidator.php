@@ -7,6 +7,11 @@ namespace OCA\HouseholdAccountBook\Service;
 use OCA\HouseholdAccountBook\Exception\InvalidCategoryException;
 use OCP\IL10N;
 
+/**
+ * Checks category names. Uniqueness per level is checked here and not by a unique index:
+ * top-level categories have parent_id NULL, which a unique index would not compare, and only
+ * the admin of a household account book changes categories, so parallel duplicates are unlikely.
+ */
 class CategoryValidator {
 	private const MAXIMUM_NAME_LENGTH = 255;
 
