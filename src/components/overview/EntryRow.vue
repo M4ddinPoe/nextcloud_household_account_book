@@ -22,14 +22,14 @@
 				{{ formatCents(entry.amountCents) }}
 			</td>
 			<td class="entry-table__actions">
-				<template v-if="canEdit">
+				<div v-if="canEdit" class="entry-row__actions">
 					<IconButton :label="t(APP_ID, 'Edit')" @click="isEditing = true">
 						<IconPencil :size="20" />
 					</IconButton>
 					<IconButton :label="t(APP_ID, 'Delete')" @click="removeEntry(entry.id)">
 						<IconDelete :size="20" />
 					</IconButton>
-				</template>
+				</div>
 			</td>
 		</template>
 	</tr>
@@ -65,7 +65,15 @@ const categoryName = computed(() => props.categories.find((category) => category
 </script>
 
 <style scoped lang="scss">
-.entry-row__secondary {
-	color: var(--color-text-maxcontrast);
+.entry-row {
+	&__secondary {
+		color: var(--color-text-maxcontrast);
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: nowrap;
+		gap: var(--default-grid-baseline);
+	}
 }
 </style>
