@@ -33,7 +33,7 @@
 					<IconButton :label="t(APP_ID, 'Edit')" @click="isEditing = true">
 						<IconPencil :size="20" />
 					</IconButton>
-					<IconButton :label="t(APP_ID, 'Delete')" @click="removeExpense(expense.id)">
+					<IconButton :label="t(APP_ID, 'Delete')" @click="confirmRemoval">
 						<IconDelete :size="20" />
 					</IconButton>
 				</div>
@@ -74,6 +74,15 @@ const participants = computed(() => props.expense.shares
 		? `${nameOf(share.memberId)} (${basisPointsToInputText(share.basisPoints)} %)`
 		: nameOf(share.memberId))
 	.join(', '))
+
+/**
+ * Deletes the expense with its shares after confirmation; there is no undo.
+ */
+function confirmRemoval() {
+	if (window.confirm(t(APP_ID, 'Delete the expense {title}? It cannot be restored.', { title: props.expense.title }))) {
+		props.removeExpense(props.expense.id)
+	}
+}
 
 /**
  * @param {number} memberId member of the household account book

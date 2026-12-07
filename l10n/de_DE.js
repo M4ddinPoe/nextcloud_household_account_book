@@ -33,6 +33,7 @@ OC.L10N.register(
 		"Date": "Datum",
 		"Delete": "Löschen",
 		"Delete the category {name}? Its entries will be kept without a category.": "Kategorie {name} löschen? Ihre Einträge bleiben ohne Kategorie erhalten.",
+		"Delete the expense {title}? It cannot be restored.": "Ausgabe {title} löschen? Sie kann nicht wiederhergestellt werden.",
 		"Edit": "Bearbeiten",
 		"Entertainment": "Unterhaltung",
 		"Equipment": "Ausrüstung",

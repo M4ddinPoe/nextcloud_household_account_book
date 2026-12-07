@@ -58,6 +58,7 @@ describe('VariableCostsView', () => {
 		wrapper?.unmount()
 		wrapper = null
 		vi.useRealTimers()
+		vi.restoreAllMocks()
 	})
 
 	it('shows who owes whom across all periods', () => {
@@ -150,15 +151,28 @@ describe('VariableCostsView', () => {
 		expect(form.text()).toContain('The percentages must add up to 100 percent.')
 	})
 
-	it('lets members delete only the expenses they paid', async () => {
+	it('lets members delete only the expenses they paid, after confirmation', async () => {
 		deleteExpense.mockResolvedValue()
+		const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
 		expect(iconButton(rowWith(wrapper, 'Groceries'), 'Delete').exists()).toBe(false)
 		await iconButton(wrapper, 'Previous period').trigger('click')
 
 		await iconButton(rowWith(wrapper, 'Cinema'), 'Delete').trigger('click')
 		await flushPromises()
 
+		expect(confirm).toHaveBeenCalledWith('Delete the expense Cinema? It cannot be restored.')
 		expect(deleteExpense).toHaveBeenCalledWith(5, 1)
 		expect(wrapper.text()).not.toContain('Cinema')
+	})
+
+	it('keeps the expense when the deletion is not confirmed', async () => {
+		vi.spyOn(window, 'confirm').mockReturnValue(false)
+		await iconButton(wrapper, 'Previous period').trigger('click')
+
+		await iconButton(rowWith(wrapper, 'Cinema'), 'Delete').trigger('click')
+		await flushPromises()
+
+		expect(deleteExpense).not.toHaveBeenCalled()
+		expect(wrapper.text()).toContain('Cinema')
 	})
 })
