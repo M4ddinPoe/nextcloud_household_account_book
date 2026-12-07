@@ -30,6 +30,14 @@ class ProjectAccess {
 		return $membership;
 	}
 
+	public function requireAdmin(int $projectId, string $userId): Member {
+		$membership = $this->requireMembership($projectId, $userId);
+		if (!$membership->isAdmin()) {
+			throw new AccessDeniedException($this->l10n->t('Only the admin can change the setup.'));
+		}
+		return $membership;
+	}
+
 	public function requireEditPermission(Member $membership, ?int $assignedMemberId): void {
 		if (!$membership->isAdmin() && $assignedMemberId !== $membership->getId()) {
 			throw new AccessDeniedException($this->l10n->t('You can only edit your own entries.'));
