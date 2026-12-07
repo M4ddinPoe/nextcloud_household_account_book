@@ -5,6 +5,13 @@
 			<span>{{ formatCents(totalCents) }}</span>
 		</h3>
 		<table class="entry-table">
+			<colgroup>
+				<col>
+				<col class="entry-table__category-column">
+				<col class="entry-table__member-column">
+				<col class="entry-table__amount-column">
+				<col class="entry-table__actions-column">
+			</colgroup>
 			<thead>
 				<tr>
 					<th>{{ t(APP_ID, 'Title') }}</th>
@@ -93,16 +100,37 @@ const canAddEntries = computed(() => canAssignSharedEntries(props.membership)
 	}
 }
 
+// Same column widths in every section; the actions column fits two small icon buttons.
+$cell-padding: calc(var(--default-grid-baseline) * 2);
+
 .entry-table {
 	width: 100%;
+	table-layout: fixed;
 	border-collapse: collapse;
+
+	&__category-column {
+		width: 22%;
+	}
+
+	&__member-column {
+		width: 18%;
+	}
+
+	&__amount-column {
+		width: 16%;
+	}
+
+	&__actions-column {
+		width: calc(var(--clickable-area-small) * 2 + var(--default-grid-baseline) + #{$cell-padding} * 2 + 2px);
+	}
 
 	th,
 	:deep(td) {
-		padding: var(--default-grid-baseline) calc(var(--default-grid-baseline) * 2);
+		padding: var(--default-grid-baseline) $cell-padding;
 		border: 1px solid var(--color-border);
 		text-align: start;
 		vertical-align: middle;
+		overflow-wrap: anywhere;
 	}
 
 	th {
@@ -119,7 +147,6 @@ const canAddEntries = computed(() => canAssignSharedEntries(props.membership)
 
 	&__actions,
 	:deep(.entry-table__actions) {
-		width: 1%;
 		white-space: nowrap;
 	}
 

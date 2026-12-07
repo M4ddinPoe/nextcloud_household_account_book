@@ -74,6 +74,7 @@ const categoryName = computed(() => props.categories.find((category) => category
 		display: flex;
 		flex-wrap: nowrap;
 		gap: var(--default-grid-baseline);
+		width: max-content;
 	}
 }
 </style>
