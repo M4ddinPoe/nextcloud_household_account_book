@@ -82,6 +82,10 @@ Regeln für die Schichten:
 - **Keine Foreign Keys.** Wer Haushaltsbücher, Mitglieder oder Kategorien löscht, räumt abhängige Daten (`hab_members`,
   `hab_fixed_entries`, `hab_categories`) im Service in derselben Transaktion mit auf. Verweise eines Eintrags auf ein
   gelöschtes Mitglied oder eine gelöschte Kategorie werden auf NULL gesetzt, der Eintrag bleibt erhalten.
+  Ausnahme variable Ausgaben (`hab_expenses`, `hab_expense_shares`): Ein Mitglied, das Ausgaben bezahlt hat oder an
+  ihnen beteiligt ist, wird nicht entfernt, die Entfernung wird abgelehnt. Bewusste Entscheidung: Ein NULL-Verweis
+  würde die Salden der übrigen Mitglieder nachträglich verschieben. Die Prüfung ist wie die Eindeutigkeit applikatorisch
+  (ohne Sperre), parallel angelegte Ausgaben während einer Entfernung sind bei Haushaltsbüchern unwahrscheinlich.
 - **Geldbeträge** werden als Ganzzahl in Cent gespeichert und berechnet, nie als Float. Umrechnungen (Quartal/Jahr → Monat)
   summieren zuerst in Cent und runden dann einmal auf ganze Cent. Formatierung erst im Frontend.
 - **Eindeutigkeit** (Mitgliedsnamen, Kategorienamen pro Ebene) prüft der Service vor dem Speichern, ohne Unique-Index.
