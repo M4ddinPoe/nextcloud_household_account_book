@@ -78,6 +78,9 @@ Regeln für die Schichten:
   im Service in derselben Transaktion mit auf.
 - **Geldbeträge** werden als Ganzzahl in Cent gespeichert und berechnet, nie als Float. Umrechnungen (Quartal/Jahr → Monat)
   summieren zuerst in Cent und runden dann einmal auf ganze Cent. Formatierung erst im Frontend.
+- **Eindeutigkeit** (Mitgliedsnamen, Kategorienamen pro Ebene) prüft der Service vor dem Speichern, ohne Unique-Index.
+  Bewusste Entscheidung: Top-Level-Kategorien haben `parent_id` NULL, das ein Unique-Index nicht vergleicht, und
+  Änderungen macht nur der Admin eines Haushaltsbuchs, parallele Duplikate sind daher unwahrscheinlich.
 - Datenbanktabellen mit Präfix `hab_` (Nextcloud-Limit für Tabellennamen beachten).
 - Alle Texte im Frontend über `t('household_account_book', '…')` übersetzbar.
 

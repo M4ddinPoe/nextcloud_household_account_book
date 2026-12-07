@@ -33,7 +33,7 @@ class MemberResolver {
 		$memberList->add($this->createUserMember($adminUserId, MemberRole::Admin));
 		foreach ($memberInputs as $memberInput) {
 			if ($memberInput->isCustomMember()) {
-				$this->addCustomMember($memberList, (string)$memberInput->customName);
+				$memberList->add($this->createCustomMember($memberList, (string)$memberInput->customName));
 			} elseif (!$memberList->containsUser((string)$memberInput->userId)) {
 				$memberList->add($this->createUserMember((string)$memberInput->userId, MemberRole::Member));
 			}
@@ -49,7 +49,26 @@ class MemberResolver {
 		return Member::create($userId, $user->getDisplayName(), $role);
 	}
 
-	private function addCustomMember(MemberListBuilder $memberList, string $name): void {
+	/**
+	 * Resolves a member to add to an existing project. Unlike when creating a project,
+	 * a Nextcloud user who is already a member is rejected instead of ignored.
+	 *
+	 * @param list<Member> $existingMembers
+	 */
+	public function resolveNewMember(array $existingMembers, MemberInput $memberInput): Member {
+		$memberList = new MemberListBuilder();
+		array_map($memberList->add(...), $existingMembers);
+		if ($memberInput->isCustomMember()) {
+			return $this->createCustomMember($memberList, (string)$memberInput->customName);
+		}
+		$userId = (string)$memberInput->userId;
+		if ($memberList->containsUser($userId)) {
+			throw new InvalidProjectException($this->l10n->t('%s is already a member.', [$userId]));
+		}
+		return $this->createUserMember($userId, MemberRole::Member);
+	}
+
+	private function createCustomMember(MemberListBuilder $memberList, string $name): Member {
 		$trimmedName = trim($name);
 		if ($trimmedName === '' || mb_strlen($trimmedName) > self::MAXIMUM_NAME_LENGTH) {
 			throw new InvalidProjectException($this->l10n->t('Member names must be between 1 and 255 characters long.'));
@@ -57,6 +76,6 @@ class MemberResolver {
 		if ($memberList->containsCustomName($trimmedName)) {
 			throw new InvalidProjectException($this->l10n->t('There is already a member named %s.', [$trimmedName]));
 		}
-		$memberList->add(Member::create(null, $trimmedName, MemberRole::Member));
+		return Member::create(null, $trimmedName, MemberRole::Member);
 	}
 }

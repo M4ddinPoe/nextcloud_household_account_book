@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace OCA\HouseholdAccountBook\Controller;
 
 use OCA\HouseholdAccountBook\AppInfo\Application;
-use OCA\HouseholdAccountBook\Exception\InvalidProjectException;
 use OCA\HouseholdAccountBook\Service\MemberInput;
 use OCA\HouseholdAccountBook\Service\ProjectService;
+use OCA\HouseholdAccountBook\Service\ProjectSettingsService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
@@ -17,9 +17,12 @@ use OCP\IRequest;
 use OCP\IUserSession;
 
 class ProjectApiController extends Controller {
+	use RespondsWithJson;
+
 	public function __construct(
 		IRequest $request,
 		private ProjectService $projectService,
+		private ProjectSettingsService $projectSettingsService,
 		private IUserSession $userSession,
 	) {
 		parent::__construct(Application::APP_ID, $request);
@@ -28,7 +31,7 @@ class ProjectApiController extends Controller {
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'GET', url: '/api/projects')]
 	public function index(): JSONResponse {
-		return new JSONResponse($this->projectService->findAllForUser($this->currentUserId()));
+		return $this->respond(fn () => $this->projectService->findAllForUser($this->currentUserId()));
 	}
 
 	/**
@@ -37,16 +40,15 @@ class ProjectApiController extends Controller {
 	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'POST', url: '/api/projects')]
 	public function create(string $title = '', array $members = []): JSONResponse {
-		try {
+		return $this->respond(function () use ($title, $members) {
 			$memberInputs = array_map(MemberInput::fromRequestData(...), $members);
-			$project = $this->projectService->create($title, $this->currentUserId(), $memberInputs);
-			return new JSONResponse($project, Http::STATUS_CREATED);
-		} catch (InvalidProjectException $exception) {
-			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
+			return $this->projectService->create($title, $this->currentUserId(), $memberInputs);
+		}, Http::STATUS_CREATED);
 	}
 
-	private function currentUserId(): string {
-		return $this->userSession->getUser()?->getUID() ?? '';
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'PUT', url: '/api/projects/{projectId}')]
+	public function update(int $projectId, string $title = ''): JSONResponse {
+		return $this->respond(fn () => $this->projectSettingsService->rename($projectId, $this->currentUserId(), $title));
 	}
 }

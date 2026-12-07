@@ -43,4 +43,16 @@ class FixedEntryMapper extends QBMapper {
 			return null;
 		}
 	}
+
+	/**
+	 * Turns all entries of a member into entries shared by the whole household.
+	 */
+	public function unassignMember(int $projectId, int $memberId): void {
+		$query = $this->db->getQueryBuilder();
+		$query->update(self::TABLE_NAME)
+			->set('member_id', $query->createNamedParameter(null, IQueryBuilder::PARAM_NULL))
+			->where($query->expr()->eq('project_id', $query->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->eq('member_id', $query->createNamedParameter($memberId, IQueryBuilder::PARAM_INT)));
+		$query->executeStatement();
+	}
 }

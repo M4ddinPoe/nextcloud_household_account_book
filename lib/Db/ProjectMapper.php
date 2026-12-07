@@ -30,4 +30,24 @@ class ProjectMapper extends QBMapper {
 			->orderBy('project.id');
 		return $this->findEntities($query);
 	}
+
+	/**
+	 * @return list<int>
+	 */
+	public function findAllIds(): array {
+		$query = $this->db->getQueryBuilder();
+		$query->select('id')->from(self::TABLE_NAME);
+		$result = $query->executeQuery();
+		$ids = array_map(fn (array $row) => (int)$row['id'], $result->fetchAll());
+		$result->closeCursor();
+		return $ids;
+	}
+
+	public function findById(int $projectId): Project {
+		$query = $this->db->getQueryBuilder();
+		$query->select('*')
+			->from(self::TABLE_NAME)
+			->where($query->expr()->eq('id', $query->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)));
+		return $this->findEntity($query);
+	}
 }

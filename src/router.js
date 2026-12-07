@@ -2,7 +2,8 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import CreateProjectView from './views/CreateProjectView.vue'
 import DashboardView from './views/DashboardView.vue'
 import OverviewView from './views/OverviewView.vue'
-import { ROUTE_CREATE_PROJECT, ROUTE_DASHBOARD, ROUTE_OVERVIEW, ROUTE_START } from './routeNames.js'
+import SetupView from './views/SetupView.vue'
+import { ROUTE_CREATE_PROJECT, ROUTE_DASHBOARD, ROUTE_OVERVIEW, ROUTE_SETUP, ROUTE_START } from './routeNames.js'
 import { useProjectStore } from './store/projects.js'
 
 /**
@@ -34,6 +35,7 @@ export const routes = [
 	{ path: '/new', name: ROUTE_CREATE_PROJECT, component: CreateProjectView },
 	{ path: '/projects/:projectId(\\d+)/dashboard', name: ROUTE_DASHBOARD, component: DashboardView, props: projectRouteProps, beforeEnter: requireKnownProject },
 	{ path: '/projects/:projectId(\\d+)/overview', name: ROUTE_OVERVIEW, component: OverviewView, props: projectRouteProps, beforeEnter: requireKnownProject },
+	{ path: '/projects/:projectId(\\d+)/setup', name: ROUTE_SETUP, component: SetupView, props: projectRouteProps, beforeEnter: requireKnownProject },
 	{ path: '/:unknownPath(.*)', redirect: { name: ROUTE_START } },
 ]
 

@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Controller;
 
-use Closure;
 use OCA\HouseholdAccountBook\AppInfo\Application;
-use OCA\HouseholdAccountBook\Exception\AccessDeniedException;
-use OCA\HouseholdAccountBook\Exception\InvalidFixedEntryException;
-use OCA\HouseholdAccountBook\Exception\NotFoundException;
 use OCA\HouseholdAccountBook\Service\FixedEntryInputParser;
 use OCA\HouseholdAccountBook\Service\FixedEntryService;
 use OCP\AppFramework\Controller;
@@ -20,6 +16,8 @@ use OCP\IRequest;
 use OCP\IUserSession;
 
 class FixedEntryApiController extends Controller {
+	use RespondsWithJson;
+
 	private const ENTRIES_URL = '/api/projects/{projectId}/fixed-entries';
 	private const ENTRY_URL = '/api/projects/{projectId}/fixed-entries/{entryId}';
 
@@ -60,24 +58,5 @@ class FixedEntryApiController extends Controller {
 	#[FrontpageRoute(verb: 'DELETE', url: self::ENTRY_URL)]
 	public function destroy(int $projectId, int $entryId): JSONResponse {
 		return $this->respond(fn () => $this->fixedEntryService->delete($projectId, $entryId, $this->currentUserId()));
-	}
-
-	/**
-	 * @param Http::STATUS_* $successStatus
-	 */
-	private function respond(Closure $action, int $successStatus = Http::STATUS_OK): JSONResponse {
-		try {
-			return new JSONResponse($action(), $successStatus);
-		} catch (NotFoundException $exception) {
-			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (AccessDeniedException $exception) {
-			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_FORBIDDEN);
-		} catch (InvalidFixedEntryException $exception) {
-			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_BAD_REQUEST);
-		}
-	}
-
-	private function currentUserId(): string {
-		return $this->userSession->getUser()?->getUID() ?? '';
 	}
 }
