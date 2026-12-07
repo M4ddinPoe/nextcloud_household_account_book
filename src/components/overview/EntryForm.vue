@@ -61,7 +61,7 @@ const isSaving = ref(false)
 async function submit() {
 	const amountCents = parseAmountToCents(amountText.value)
 	if (amountCents === null || amountCents === 0) {
-		errorMessage.value = t(APP_ID, 'Please enter a positive amount, e.g. 12,50.')
+		errorMessage.value = t(APP_ID, 'Please enter a positive amount, e.g. 12.50.')
 		return
 	}
 	isSaving.value = true

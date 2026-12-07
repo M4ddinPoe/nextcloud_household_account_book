@@ -38,7 +38,7 @@
 </template>
 
 <script setup>
-import { t } from '@nextcloud/l10n'
+import { n, t } from '@nextcloud/l10n'
 import { ref } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import CategoryNameForm from './CategoryNameForm.vue'
@@ -65,7 +65,7 @@ async function remove() {
 	const subcategoryCount = countDescendants(props.node)
 	const question = subcategoryCount === 0
 		? t(APP_ID, 'Delete the category {name}?', { name: props.node.name })
-		: t(APP_ID, 'Delete the category {name} and its {count} subcategories?', { name: props.node.name, count: subcategoryCount })
+		: n(APP_ID, 'Delete the category {name} and its subcategory?', 'Delete the category {name} and its %n subcategories?', subcategoryCount, { name: props.node.name })
 	if (!window.confirm(question)) {
 		return
 	}

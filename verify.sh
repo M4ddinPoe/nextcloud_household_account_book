@@ -83,6 +83,8 @@ run_php_checks() {
 run_frontend_checks() {
 	print_step "Frontend-Lint (ESLint, Stylelint)"
 	npm run lint
+	print_step "Übersetzungen prüfen"
+	npm run l10n:check
 	print_step "Frontend bauen"
 	npm run build
 }
