@@ -1,0 +1,87 @@
+<template>
+	<div v-if="project" class="overview">
+		<h2>{{ t(APP_ID, 'Overview') }}: {{ project.title }}</h2>
+		<NcNoteCard v-if="hasLoadError" type="error" :text="t(APP_ID, 'The entries could not be loaded.')" />
+		<EntrySection
+			v-for="section in sections"
+			:key="section.entryType"
+			:heading="section.heading"
+			:entryType="section.entryType"
+			:entries="entries.filter((entry) => entry.type === section.entryType)"
+			:members="project.members"
+			:membership="membership"
+			:saveEntry="saveEntry"
+			:removeEntry="removeEntry" />
+		<SummarySection :entries="entries" :members="project.members" />
+	</div>
+</template>
+
+<script setup>
+import { getCurrentUser } from '@nextcloud/auth'
+import { t } from '@nextcloud/l10n'
+import { computed, ref, watch } from 'vue'
+import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import EntrySection from '../components/overview/EntrySection.vue'
+import SummarySection from '../components/overview/SummarySection.vue'
+import { APP_ID } from '../appId.js'
+import { ENTRY_TYPE_INCOME, ENTRY_TYPE_MONTHLY_EXPENSE, ENTRY_TYPE_QUARTERLY_EXPENSE, ENTRY_TYPE_YEARLY_EXPENSE } from '../models/entryTypes.js'
+import { findMembership } from '../models/permissions.js'
+import { useFixedEntryStore } from '../store/fixedEntries.js'
+import { useProjectStore } from '../store/projects.js'
+
+const props = defineProps({
+	projectId: { type: Number, required: true },
+})
+
+const projectStore = useProjectStore()
+const fixedEntryStore = useFixedEntryStore()
+const hasLoadError = ref(false)
+
+const sections = [
+	{ entryType: ENTRY_TYPE_INCOME, heading: t(APP_ID, 'Income') },
+	{ entryType: ENTRY_TYPE_MONTHLY_EXPENSE, heading: t(APP_ID, 'Monthly expenses') },
+	{ entryType: ENTRY_TYPE_QUARTERLY_EXPENSE, heading: t(APP_ID, 'Quarterly expenses') },
+	{ entryType: ENTRY_TYPE_YEARLY_EXPENSE, heading: t(APP_ID, 'Yearly expenses') },
+]
+
+const project = computed(() => projectStore.projectById(props.projectId))
+const membership = computed(() => findMembership(project.value, getCurrentUser()?.uid))
+const entries = computed(() => fixedEntryStore.entriesOf(props.projectId))
+
+watch(() => props.projectId, async (projectId) => {
+	hasLoadError.value = false
+	try {
+		await fixedEntryStore.loadEntries(projectId)
+	} catch {
+		hasLoadError.value = true
+	}
+}, { immediate: true })
+
+/**
+ * @param {number|null} entryId entry to change, null for a new entry
+ * @param {object} values title, amount, type and member of the entry
+ */
+function saveEntry(entryId, values) {
+	return entryId === null
+		? fixedEntryStore.addEntry(props.projectId, values)
+		: fixedEntryStore.changeEntry(props.projectId, entryId, values)
+}
+
+/**
+ * @param {number} entryId entry to delete
+ */
+function removeEntry(entryId) {
+	return fixedEntryStore.removeEntry(props.projectId, entryId)
+}
+</script>
+
+<style scoped lang="scss">
+.overview {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--default-grid-baseline) * 6);
+	max-width: 900px;
+	margin: 0 auto;
+	padding: calc(var(--default-grid-baseline) * 4);
+}
+</style>

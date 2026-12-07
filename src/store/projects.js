@@ -6,7 +6,14 @@ export const useProjectStore = defineStore('projects', () => {
 	const projects = ref([])
 	const hasLoaded = ref(false)
 	const hasLoadError = ref(false)
-	const activeProject = computed(() => projects.value[0] ?? null)
+	const firstProject = computed(() => projects.value[0] ?? null)
+
+	/**
+	 * @param {number} projectId household account book
+	 */
+	function projectById(projectId) {
+		return projects.value.find((project) => project.id === projectId) ?? null
+	}
 
 	/**
 	 * Loads all household account books the current user is a member of.
@@ -31,5 +38,5 @@ export const useProjectStore = defineStore('projects', () => {
 		return createdProject
 	}
 
-	return { projects, hasLoaded, hasLoadError, activeProject, loadProjects, addProject }
+	return { projects, hasLoaded, hasLoadError, firstProject, projectById, loadProjects, addProject }
 })

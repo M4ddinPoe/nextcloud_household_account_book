@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\HouseholdAccountBook\Db;
+
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IDBConnection;
+
+/**
+ * @extends QBMapper<FixedEntry>
+ */
+class FixedEntryMapper extends QBMapper {
+	public const TABLE_NAME = 'hab_fixed_entries';
+
+	public function __construct(IDBConnection $db) {
+		parent::__construct($db, self::TABLE_NAME, FixedEntry::class);
+	}
+
+	/**
+	 * @return list<FixedEntry>
+	 */
+	public function findAllForProject(int $projectId): array {
+		$query = $this->db->getQueryBuilder();
+		$query->select('*')
+			->from(self::TABLE_NAME)
+			->where($query->expr()->eq('project_id', $query->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)))
+			->orderBy('id');
+		return $this->findEntities($query);
+	}
+
+	public function findInProject(int $entryId, int $projectId): ?FixedEntry {
+		$query = $this->db->getQueryBuilder();
+		$query->select('*')
+			->from(self::TABLE_NAME)
+			->where($query->expr()->eq('id', $query->createNamedParameter($entryId, IQueryBuilder::PARAM_INT)))
+			->andWhere($query->expr()->eq('project_id', $query->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)));
+		try {
+			return $this->findEntity($query);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}
+}

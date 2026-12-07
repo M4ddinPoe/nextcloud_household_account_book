@@ -53,8 +53,11 @@ src/
   App.vue
   views/                   Seiten (eine pro Route)
   components/              Wiederverwendbare Komponenten
+  router.js, routeNames.js Routen (Hash-History) und ihre Namen
   store/                   Pinia-Stores
   services/                API-Clients (axios über @nextcloud/axios)
+  models/                  Reine Logik ohne Vue (Berechnungen, Rechte, Umwandlungen), gut testbar
+  test/                    Hilfen für Vitest-Tests
 templates/
   main.php                 Mount-Point für das Frontend
 tests/
@@ -68,9 +71,13 @@ Regeln für die Schichten:
 
 - **Controller** enthalten keine Fachlogik und keine Datenbankzugriffe. Rückgabe über `JSONResponse`/`DataResponse`.
 - **Services** kapseln Fachlogik und kennen nur Mapper und Entities. Abhängigkeiten per Konstruktor-Injection.
-- **Mapper** sind die einzige Stelle mit SQL (`IQueryBuilder`). Jede Abfrage filtert nach der `userId` des angemeldeten Users.
+- **Mapper** sind die einzige Stelle mit SQL (`IQueryBuilder`).
+- **Zugriff** auf ein Haushaltsbuch prüft der Service über `ProjectAccess`: lesen dürfen alle Mitglieder, bearbeiten Admins alles und andere Mitglieder nur eigene Einträge.
 - Nur öffentliche Nextcloud-API (`OCP\…`) verwenden, nie interne Klassen (`OC\…`).
-- **Geldbeträge** werden als Ganzzahl in Cent gespeichert und berechnet, nie als Float. Formatierung erst im Frontend.
+- **Keine Foreign Keys.** Wer Haushaltsbücher oder Mitglieder löscht, räumt abhängige Daten (`hab_members`, `hab_fixed_entries`)
+  im Service in derselben Transaktion mit auf.
+- **Geldbeträge** werden als Ganzzahl in Cent gespeichert und berechnet, nie als Float. Umrechnungen (Quartal/Jahr → Monat)
+  summieren zuerst in Cent und runden dann einmal auf ganze Cent. Formatierung erst im Frontend.
 - Datenbanktabellen mit Präfix `hab_` (Nextcloud-Limit für Tabellennamen beachten).
 - Alle Texte im Frontend über `t('household_account_book', '…')` übersetzbar.
 
@@ -99,7 +106,7 @@ Neue Prüfungen werden in `verify.sh` ergänzt, nicht nur lokal ausgeführt.
 
 Bekannte Abweichungen wegen lokal PHP 8.6 (neuer als von den Werkzeugen unterstützt):
 - `.php-cs-fixer.dist.php` erlaubt mit `setUnsupportedPhpVersionAllowed(true)` den Lauf unter PHP 8.6.
-- Das Composer-Skript `phpmd` läuft mit `error_reporting=7167` (`E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED & ~E_NOTICE & ~E_USER_NOTICE`),
+- Das Composer-Skript `phpmd` läuft mit `error_reporting=E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED & ~E_NOTICE & ~E_USER_NOTICE`,
   weil PHPMDs Abhängigkeit pdepend unter 8.6 Deprecations und Notices ausgibt. Regelverstöße meldet PHPMD weiterhin.
   Den Wert nicht weiter lockern; sobald PHPMD/pdepend PHP 8.6 unterstützen, wieder entfernen.
 

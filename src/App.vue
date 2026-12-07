@@ -1,30 +1,34 @@
 <template>
 	<NcContent appName="household_account_book">
+		<ProjectNavigation v-if="activeProject" :project="activeProject" />
 		<NcAppContent>
-			<NcLoadingIcon v-if="!projectStore.hasLoaded" :size="64" />
 			<NcNoteCard
-				v-else-if="projectStore.hasLoadError"
+				v-if="projectStore.hasLoadError"
 				type="error"
 				:text="t(APP_ID, 'The household account books could not be loaded.')" />
-			<ProjectOverview v-else-if="projectStore.activeProject" :project="projectStore.activeProject" />
-			<CreateProjectView v-else />
+			<RouterView v-else-if="projectStore.hasLoaded" />
+			<NcLoadingIcon v-else :size="64" />
 		</NcAppContent>
 	</NcContent>
 </template>
 
 <script setup>
 import { t } from '@nextcloud/l10n'
-import { onMounted } from 'vue'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import NcAppContent from '@nextcloud/vue/components/NcAppContent'
 import NcContent from '@nextcloud/vue/components/NcContent'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
-import CreateProjectView from './views/CreateProjectView.vue'
-import ProjectOverview from './views/ProjectOverview.vue'
+import ProjectNavigation from './components/ProjectNavigation.vue'
 import { APP_ID } from './appId.js'
 import { useProjectStore } from './store/projects.js'
 
 const projectStore = useProjectStore()
+const route = useRoute()
 
-onMounted(projectStore.loadProjects)
+const activeProject = computed(() => {
+	const projectId = Number(route.params.projectId)
+	return Number.isNaN(projectId) ? null : projectStore.projectById(projectId)
+})
 </script>

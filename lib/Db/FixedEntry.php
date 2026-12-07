@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OCA\HouseholdAccountBook\Db;
+
+use JsonSerializable;
+use OCP\AppFramework\Db\Entity;
+use OCP\DB\Types;
+
+/**
+ * A recurring income or expense of a household account book. Without a
+ * member id the entry is shared by the whole household.
+ *
+ * @method int getProjectId()
+ * @method void setProjectId(int $projectId)
+ * @method int|null getMemberId()
+ * @method void setMemberId(?int $memberId)
+ * @method string getType()
+ * @method void setType(string $type)
+ * @method string getTitle()
+ * @method void setTitle(string $title)
+ * @method int getAmountCents()
+ * @method void setAmountCents(int $amountCents)
+ */
+class FixedEntry extends Entity implements JsonSerializable {
+	protected int $projectId = 0;
+	protected ?int $memberId = null;
+	protected string $type = '';
+	protected string $title = '';
+	protected int $amountCents = 0;
+
+	public function __construct() {
+		$this->addType('projectId', Types::INTEGER);
+		$this->addType('memberId', Types::INTEGER);
+		$this->addType('type', Types::STRING);
+		$this->addType('title', Types::STRING);
+		$this->addType('amountCents', Types::INTEGER);
+	}
+
+	/**
+	 * @return array{id: int, memberId: int|null, type: string, title: string, amountCents: int}
+	 */
+	#[\Override]
+	public function jsonSerialize(): array {
+		return [
+			'id' => $this->getId(),
+			'memberId' => $this->getMemberId(),
+			'type' => $this->getType(),
+			'title' => $this->getTitle(),
+			'amountCents' => $this->getAmountCents(),
+		];
+	}
+}

@@ -1,17 +1,21 @@
-import { flushPromises, mount } from '@vue/test-utils'
-import { createPinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.vue'
+import { fetchFixedEntries } from './services/fixedEntryApi.js'
 import { fetchProjects } from './services/projectApi.js'
+import { mountWithApp } from './test/mountWithApp.js'
 
 vi.mock('./services/projectApi.js')
+vi.mock('./services/fixedEntryApi.js')
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'alice', displayName: 'Alice' }) }))
+
+const familyProject = { id: 1, title: 'Family', members: [{ id: 1, userId: 'alice', displayName: 'Alice', role: 'admin' }] }
 
 describe('App', () => {
 	let wrapper = null
 
 	beforeEach(() => {
-		document.body.innerHTML = '<div id="skip-actions"></div>'
+		vi.resetAllMocks()
+		fetchFixedEntries.mockResolvedValue([])
 	})
 
 	afterEach(() => {
@@ -19,36 +23,42 @@ describe('App', () => {
 		wrapper = null
 	})
 
-	/**
-	 * Mounts the app and waits until the projects are loaded.
-	 */
-	async function mountApp() {
-		wrapper = mount(App, { attachTo: document.body, global: { plugins: [createPinia()] } })
-		await flushPromises()
-	}
-
 	it('asks to create a household account book when the user has none', async () => {
 		fetchProjects.mockResolvedValue([])
 
-		await mountApp()
+		const mounted = await mountWithApp(App)
+		wrapper = mounted.wrapper
 
+		expect(mounted.router.currentRoute.value.name).toBe('create-project')
 		expect(wrapper.text()).toContain('Create a household account book')
 	})
 
-	it('shows the household account book when one exists', async () => {
-		fetchProjects.mockResolvedValue([{ id: 1, title: 'Family', members: [{ id: 1, userId: 'alice', displayName: 'Alice', role: 'admin' }] }])
+	it('opens the dashboard of the first household account book with navigation', async () => {
+		fetchProjects.mockResolvedValue([familyProject, { id: 2, title: 'Holiday', members: [] }])
 
-		await mountApp()
+		const mounted = await mountWithApp(App)
+		wrapper = mounted.wrapper
 
+		expect(mounted.router.currentRoute.value.fullPath).toBe('/projects/1/dashboard')
 		expect(wrapper.text()).toContain('Family')
-		expect(wrapper.text()).toContain('Alice')
-		expect(wrapper.text()).not.toContain('Create a household account book')
+		expect(wrapper.text()).toContain('Dashboard')
+		expect(wrapper.text()).toContain('Overview')
+	})
+
+	it('redirects to the start for household account books the user is no member of', async () => {
+		fetchProjects.mockResolvedValue([familyProject])
+
+		const mounted = await mountWithApp(App, { path: '/projects/99/overview' })
+		wrapper = mounted.wrapper
+
+		expect(mounted.router.currentRoute.value.fullPath).toBe('/projects/1/dashboard')
 	})
 
 	it('shows an error when loading fails', async () => {
 		fetchProjects.mockRejectedValue(new Error('network'))
 
-		await mountApp()
+		const mounted = await mountWithApp(App)
+		wrapper = mounted.wrapper
 
 		expect(wrapper.text()).toContain('could not be loaded')
 	})
