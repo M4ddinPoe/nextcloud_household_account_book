@@ -3,10 +3,19 @@ import { addMember, removeMember, renameProject } from '../services/projectSetti
 import { useProjectStore } from './projects.js'
 
 /**
- * Changes title and members of a household account book and keeps the project store up to date.
+ * Changes title and members of a household account book. The project list itself
+ * is only changed through the project store.
  */
 export const useProjectSettingsStore = defineStore('projectSettings', () => {
 	const projectStore = useProjectStore()
+
+	/**
+	 * @param {number} projectId household account book
+	 * @param {(project: object) => object} applyChange creates the changed copy of the project
+	 */
+	function updateProject(projectId, applyChange) {
+		projectStore.replaceProject(applyChange(projectStore.projectById(projectId)))
+	}
 
 	/**
 	 * @param {number} projectId household account book
@@ -14,7 +23,7 @@ export const useProjectSettingsStore = defineStore('projectSettings', () => {
 	 */
 	async function changeTitle(projectId, title) {
 		const changedProject = await renameProject(projectId, title)
-		projectStore.projectById(projectId).title = changedProject.title
+		updateProject(projectId, (project) => ({ ...project, title: changedProject.title }))
 	}
 
 	/**
@@ -23,7 +32,7 @@ export const useProjectSettingsStore = defineStore('projectSettings', () => {
 	 */
 	async function addProjectMember(projectId, memberRequest) {
 		const member = await addMember(projectId, memberRequest)
-		projectStore.projectById(projectId).members.push(member)
+		updateProject(projectId, (project) => ({ ...project, members: [...project.members, member] }))
 	}
 
 	/**
@@ -32,8 +41,7 @@ export const useProjectSettingsStore = defineStore('projectSettings', () => {
 	 */
 	async function removeProjectMember(projectId, memberId) {
 		await removeMember(projectId, memberId)
-		const project = projectStore.projectById(projectId)
-		project.members = project.members.filter((member) => member.id !== memberId)
+		updateProject(projectId, (project) => ({ ...project, members: project.members.filter((member) => member.id !== memberId) }))
 	}
 
 	return { changeTitle, addProjectMember, removeProjectMember }

@@ -38,5 +38,12 @@ export const useProjectStore = defineStore('projects', () => {
 		return createdProject
 	}
 
-	return { projects, hasLoaded, hasLoadError, firstProject, projectById, loadProjects, addProject }
+	/**
+	 * @param {{id: number}} changedProject project that replaces the one with the same id
+	 */
+	function replaceProject(changedProject) {
+		projects.value = projects.value.map((project) => project.id === changedProject.id ? changedProject : project)
+	}
+
+	return { projects, hasLoaded, hasLoadError, firstProject, projectById, loadProjects, addProject, replaceProject }
 })
