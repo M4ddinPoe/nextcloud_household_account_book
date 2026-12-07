@@ -6,6 +6,7 @@ namespace OCA\HouseholdAccountBook\Tests\Unit\Service;
 
 use OCA\HouseholdAccountBook\Db\Category;
 use OCA\HouseholdAccountBook\Db\CategoryMapper;
+use OCA\HouseholdAccountBook\Db\ExpenseMapper;
 use OCA\HouseholdAccountBook\Db\FixedEntryMapper;
 use OCA\HouseholdAccountBook\Db\MemberMapper;
 use OCA\HouseholdAccountBook\Exception\AccessDeniedException;
@@ -27,6 +28,7 @@ class CategoryServiceTest extends TestCase {
 
 	private CategoryMapper&MockObject $categoryMapper;
 	private FixedEntryMapper&MockObject $fixedEntryMapper;
+	private ExpenseMapper&MockObject $expenseMapper;
 	private IDBConnection&MockObject $db;
 	private CategoryService $service;
 
@@ -43,8 +45,9 @@ class CategoryServiceTest extends TestCase {
 		$memberMapper->method('findMembership')->willReturnCallback(fn (int $projectId, string $userId) => $userId === 'alice' ? TestMembers::admin() : TestMembers::member());
 		$l10n = $this->createTranslatingL10n();
 		$this->fixedEntryMapper = $this->createMock(FixedEntryMapper::class);
+		$this->expenseMapper = $this->createMock(ExpenseMapper::class);
 		$this->db = $this->createMock(IDBConnection::class);
-		$this->service = new CategoryService($this->categoryMapper, $this->fixedEntryMapper, new CategoryValidator($l10n), new ProjectAccess($memberMapper, $l10n), $l10n, $this->db);
+		$this->service = new CategoryService($this->categoryMapper, $this->fixedEntryMapper, $this->expenseMapper, new CategoryValidator($l10n), new ProjectAccess($memberMapper, $l10n), $l10n, $this->db);
 	}
 
 	public function testMembersCanReadCategories(): void {
@@ -96,6 +99,7 @@ class CategoryServiceTest extends TestCase {
 		$this->categoryMapper->method('findInProject')->willReturn($this->category(2, 1, 'Auto'));
 		$this->db->expects($this->once())->method('beginTransaction');
 		$this->fixedEntryMapper->expects($this->once())->method('unassignCategories')->with(self::PROJECT_ID, [2, 3]);
+		$this->expenseMapper->expects($this->once())->method('unassignCategories')->with(self::PROJECT_ID, [2, 3]);
 		$this->db->expects($this->once())->method('commit');
 
 		$this->service->delete(self::PROJECT_ID, 'alice', 2);
