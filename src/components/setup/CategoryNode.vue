@@ -45,6 +45,7 @@ import CategoryNameForm from './CategoryNameForm.vue'
 import { APP_ID } from '../../appId.js'
 import { countDescendants } from '../../models/categoryTree.js'
 import { useCategoryStore } from '../../store/categories.js'
+import { useFixedEntryStore } from '../../store/fixedEntries.js'
 
 const props = defineProps({
 	node: { type: Object, required: true },
@@ -55,22 +56,36 @@ const props = defineProps({
 const emit = defineEmits(['error'])
 
 const categoryStore = useCategoryStore()
+const fixedEntryStore = useFixedEntryStore()
 const isRenaming = ref(false)
 const isAddingChild = ref(false)
 
 /**
- * Deletes the category with all subcategories after confirmation.
+ * @return {string} confirmation question naming the number of subcategories that are deleted as well
+ */
+function deleteQuestion() {
+	const subcategoryCount = countDescendants(props.node)
+	return subcategoryCount === 0
+		? t(APP_ID, 'Delete the category {name}? Its entries will be kept without a category.', { name: props.node.name })
+		: n(
+				APP_ID,
+				'Delete the category {name} and its subcategory? Their entries will be kept without a category.',
+				'Delete the category {name} and its %n subcategories? Their entries will be kept without a category.',
+				subcategoryCount,
+				{ name: props.node.name },
+			)
+}
+
+/**
+ * Deletes the category with all subcategories after confirmation; their entries lose the category.
  */
 async function remove() {
-	const subcategoryCount = countDescendants(props.node)
-	const question = subcategoryCount === 0
-		? t(APP_ID, 'Delete the category {name}?', { name: props.node.name })
-		: n(APP_ID, 'Delete the category {name} and its subcategory?', 'Delete the category {name} and its %n subcategories?', subcategoryCount, { name: props.node.name })
-	if (!window.confirm(question)) {
+	if (!window.confirm(deleteQuestion())) {
 		return
 	}
 	try {
 		await categoryStore.removeCategory(props.projectId, props.node.id)
+		await fixedEntryStore.loadEntries(props.projectId)
 	} catch (error) {
 		emit('error', error)
 	}
