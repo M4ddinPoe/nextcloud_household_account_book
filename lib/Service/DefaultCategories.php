@@ -4,65 +4,79 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Service;
 
+use OCA\HouseholdAccountBook\AppInfo\Application;
 use OCA\HouseholdAccountBook\Db\Category;
 use OCA\HouseholdAccountBook\Db\CategoryMapper;
+use OCA\HouseholdAccountBook\Db\Project;
+use OCP\IL10N;
+use OCP\IUserManager;
+use OCP\L10N\IFactory;
 
 /**
- * Creates the categories every household account book starts with. The names
- * are user data the admin may rename, therefore they are not translated.
+ * Creates the categories every household account book starts with. The names are stored
+ * in the language of the book's creator; afterwards they are user data the admin may rename.
  */
 class DefaultCategories {
 	/** @var array<string, array<string, mixed>> */
 	private const CATEGORY_TREE = [
-		'Leben' => [
-			'Wohnung' => [],
-			'Versicherungen' => [],
+		'Life' => [
+			'Housing' => [],
+			'Insurances' => [],
 		],
 		'Transport' => [
-			'Auto' => [
-				'Tanken' => [],
-				'Werkstatt' => [],
-				'Versicherung' => [],
+			'Car' => [
+				'Fuel' => [],
+				'Repairs' => [],
+				'Insurance' => [],
 			],
-			'Bus & Bahn' => [],
+			'Bus & train' => [],
 		],
-		'Allgemein' => [],
-		'Lernen / Weiterbildung' => [],
+		'General' => [],
+		'Learning / Further education' => [],
 		'Party' => [
-			'Geschenke' => [],
+			'Gifts' => [],
 		],
 		'Restaurant' => [
-			'Lieferdienst' => [],
+			'Food delivery' => [],
 		],
 		'Sport' => [
-			'Ausrüstung' => [],
-			'Abos / Eintritte' => [],
+			'Equipment' => [],
+			'Memberships / Admission' => [],
 		],
-		'Unterhaltung' => [
+		'Entertainment' => [
 			'Streaming' => [],
-			'Musik' => [],
-			'Zeitungen/Magazine' => [],
+			'Music' => [],
+			'Newspapers/Magazines' => [],
 		],
-		'Sonstiges' => [],
+		'Miscellaneous' => [],
 	];
 
 	public function __construct(
 		private CategoryMapper $categoryMapper,
+		private IFactory $l10nFactory,
+		private IUserManager $userManager,
 	) {
 	}
 
-	public function createFor(int $projectId): void {
-		$this->createLevel($projectId, null, self::CATEGORY_TREE);
+	public function createFor(Project $project): void {
+		$translations = $this->translationsOf($project->getCreatedBy());
+		$this->createLevel($project->getId(), null, self::CATEGORY_TREE, $translations);
+	}
+
+	private function translationsOf(string $userId): IL10N {
+		$language = $this->l10nFactory->getUserLanguage($this->userManager->get($userId));
+		return $this->l10nFactory->get(Application::APP_ID, $language);
 	}
 
 	/**
 	 * @param array<string, array<string, mixed>> $categoryTree
 	 */
-	private function createLevel(int $projectId, ?int $parentId, array $categoryTree): void {
+	private function createLevel(int $projectId, ?int $parentId, array $categoryTree, IL10N $translations): void {
 		foreach ($categoryTree as $name => $subcategoryTree) {
-			$category = $this->categoryMapper->insert(Category::create($projectId, $parentId, $name));
+			$category = Category::create($projectId, $parentId, $translations->t($name));
+			$savedCategory = $this->categoryMapper->insert($category);
 			/** @var array<string, array<string, mixed>> $subcategoryTree */
-			$this->createLevel($projectId, $category->getId(), $subcategoryTree);
+			$this->createLevel($projectId, $savedCategory->getId(), $subcategoryTree, $translations);
 		}
 	}
 }

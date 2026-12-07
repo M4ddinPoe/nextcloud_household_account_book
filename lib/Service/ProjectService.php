@@ -53,7 +53,7 @@ class ProjectService {
 				$member->setProjectId($savedProject->getId());
 				$this->memberMapper->insert($member);
 			}
-			$this->defaultCategories->createFor($savedProject->getId());
+			$this->defaultCategories->createFor($savedProject);
 			$this->db->commit();
 			return new ProjectDetails($savedProject, $members);
 		} catch (\Throwable $exception) {
