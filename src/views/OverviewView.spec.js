@@ -69,6 +69,13 @@ describe('OverviewView', () => {
 		expect(wrapper.findAll('tbody tr').find((row) => row.text().includes('Rent')).text()).toContain('Housing')
 	})
 
+	it('marks the table headers as column headers for screen readers', () => {
+		const headers = wrapper.findAll('thead th')
+
+		expect(headers.length).toBeGreaterThan(0)
+		expect(headers.every((header) => header.attributes('scope') === 'col')).toBe(true)
+	})
+
 	it('adds an entry for a custom member', async () => {
 		createFixedEntry.mockResolvedValue({ id: 3, title: 'Pension', amountCents: 120000, type: 'income', memberId: 2, categoryId: null })
 		await iconButton(wrapper, 'Add entry').trigger('click')

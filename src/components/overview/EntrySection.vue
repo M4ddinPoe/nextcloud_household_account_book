@@ -14,13 +14,13 @@
 			</colgroup>
 			<thead>
 				<tr>
-					<th>{{ t(APP_ID, 'Title') }}</th>
-					<th>{{ t(APP_ID, 'Category') }}</th>
-					<th>{{ t(APP_ID, 'Member') }}</th>
-					<th class="entry-table__amount">
+					<th scope="col">{{ t(APP_ID, 'Title') }}</th>
+					<th scope="col">{{ t(APP_ID, 'Category') }}</th>
+					<th scope="col">{{ t(APP_ID, 'Member') }}</th>
+					<th scope="col" class="entry-table__amount">
 						{{ t(APP_ID, 'Amount') }}
 					</th>
-					<th class="entry-table__actions">
+					<th scope="col" class="entry-table__actions">
 						<IconButton v-if="canAddEntries && !isAdding" :label="t(APP_ID, 'Add entry')" @click="isAdding = true">
 							<IconPlus :size="20" />
 						</IconButton>

@@ -23,10 +23,10 @@
 		<table class="summary__table">
 			<thead>
 				<tr>
-					<th>{{ t(APP_ID, 'Member') }}</th>
-					<th>{{ t(APP_ID, 'Income') }}</th>
-					<th>{{ t(APP_ID, 'Expenses') }}</th>
-					<th>{{ t(APP_ID, 'Balance') }}</th>
+					<th scope="col">{{ t(APP_ID, 'Member') }}</th>
+					<th scope="col">{{ t(APP_ID, 'Income') }}</th>
+					<th scope="col">{{ t(APP_ID, 'Expenses') }}</th>
+					<th scope="col">{{ t(APP_ID, 'Balance') }}</th>
 				</tr>
 			</thead>
 			<tbody>
