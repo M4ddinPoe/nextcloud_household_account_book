@@ -4,7 +4,7 @@
 		<NcCheckboxRadioSwitch :modelValue="draft.isUnequal" type="switch" @update:modelValue="changeUnequal">
 			{{ t(APP_ID, 'Split unequally') }}
 		</NcCheckboxRadioSwitch>
-		<div class="share-editor__participants">
+		<div class="share-editor__participants" :class="{ 'share-editor__participants--unequal': draft.isUnequal }">
 			<div v-for="participant in draft.participants" :key="participant.memberId" class="share-editor__row">
 				<NcCheckboxRadioSwitch
 					class="share-editor__member"
@@ -87,6 +87,10 @@ function changeParticipant(memberId, changes) {
 		grid-auto-rows: minmax(var(--default-clickable-area), auto);
 		align-items: center;
 		gap: var(--default-grid-baseline) calc(var(--default-grid-baseline) * 2);
+	}
+
+	&__participants--unequal {
+		row-gap: calc(var(--default-grid-baseline) + 5px);
 	}
 
 	&__row {
