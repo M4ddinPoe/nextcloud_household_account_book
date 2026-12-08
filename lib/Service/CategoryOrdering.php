@@ -45,13 +45,14 @@ class CategoryOrdering {
 	 * @return list<Category> changed categories
 	 */
 	public function sortAlphabetically(array $categories): array {
+		$collator = new Collator('root');
 		$levels = [];
 		foreach ($categories as $category) {
 			$levels[$category->getProjectId() . ':' . (int)$category->getParentId()][] = $category;
 		}
 		$changed = [];
 		foreach ($levels as $siblings) {
-			usort($siblings, $this->nameComparison());
+			usort($siblings, static fn (Category $first, Category $second): int => (int)$collator->compare($first->getName(), $second->getName()));
 			array_push($changed, ...$this->renumber($siblings));
 		}
 		return $changed;
@@ -92,16 +93,5 @@ class CategoryOrdering {
 			}
 		}
 		return $changed;
-	}
-
-	/**
-	 * @return callable(Category, Category): int
-	 */
-	private function nameComparison(): callable {
-		if (!class_exists(Collator::class)) {
-			return static fn (Category $first, Category $second): int => strcasecmp($first->getName(), $second->getName());
-		}
-		$collator = new Collator('root');
-		return static fn (Category $first, Category $second): int => (int)$collator->compare($first->getName(), $second->getName());
 	}
 }
