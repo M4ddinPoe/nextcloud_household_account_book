@@ -31,14 +31,14 @@
 						{{ t(APP_ID, 'Amount') }}
 					</th>
 					<th scope="col" class="expense-table__actions">
-						<template v-if="canAddExpenses && !isAdding">
+						<div v-if="canAddExpenses && !isAdding" class="expense-list__add-actions">
 							<IconButton :label="t(APP_ID, 'Capture receipt')" @click="isCapturingReceipt = true">
 								<IconReceiptText :size="20" />
 							</IconButton>
 							<IconButton :label="t(APP_ID, 'Add expense')" @click="isAdding = true">
 								<IconPlus :size="20" />
 							</IconButton>
-						</template>
+						</div>
 					</th>
 				</tr>
 			</thead>
@@ -122,6 +122,12 @@ const canAddExpenses = computed(() => assignableMembers(props.membership, props.
 	&__heading {
 		display: flex;
 		justify-content: space-between;
+	}
+
+	&__add-actions {
+		display: flex;
+		gap: var(--default-grid-baseline);
+		width: max-content;
 	}
 }
 

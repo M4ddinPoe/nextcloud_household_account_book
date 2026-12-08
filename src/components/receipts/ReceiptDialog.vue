@@ -63,14 +63,15 @@ const { step, imageUrl, suggestion, hasReadNothing, errorMessage, readUploadedIm
 	}
 
 	&__review {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		display: flex;
+		flex-wrap: wrap;
 		gap: calc(var(--default-grid-baseline) * 4);
-		align-items: start;
+		align-items: flex-start;
 	}
 
 	&__image {
-		width: 100%;
+		flex: 1 1 240px;
+		min-width: 0;
 		max-height: 70vh;
 		object-fit: contain;
 		border: 1px solid var(--color-border);
@@ -78,6 +79,8 @@ const { step, imageUrl, suggestion, hasReadNothing, errorMessage, readUploadedIm
 	}
 
 	&__form {
+		flex: 2 1 540px;
+		min-width: 0;
 		display: flex;
 		flex-direction: column;
 		gap: calc(var(--default-grid-baseline) * 2);

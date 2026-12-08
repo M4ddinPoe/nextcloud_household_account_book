@@ -151,7 +151,7 @@ async function submit(event) {
 
 	&__line {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 		gap: calc(var(--default-grid-baseline) * 2);
 		align-items: end;
 	}
