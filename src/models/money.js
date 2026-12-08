@@ -46,3 +46,11 @@ export function formatCents(cents) {
 export function centsToInputText(cents) {
 	return (cents / 100).toFixed(2).replace('.', ',')
 }
+
+/**
+ * @param {number} cents amount in whole cents
+ * @return {string} amount in whole currency units for chart axes, e.g. "1.200 €"
+ */
+export function formatWholeCurrency(cents) {
+	return new Intl.NumberFormat(getCanonicalLocale(), { style: 'currency', currency: CURRENCY, maximumFractionDigits: 0 }).format(cents / 100)
+}

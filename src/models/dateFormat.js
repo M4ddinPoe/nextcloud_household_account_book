@@ -33,3 +33,11 @@ export function formatMonth(isoDate) {
 export function formatDayRange(start, end) {
 	return `${format({ day: '2-digit', month: '2-digit' }, start)} – ${formatDay(end)}`
 }
+
+/**
+ * @param {string} isoDate any day of the month as "YYYY-MM-DD"
+ * @return {string} e.g. "Dec 26", short enough for a chart axis
+ */
+export function formatShortMonth(isoDate) {
+	return format({ month: 'short', year: '2-digit' }, isoDate)
+}

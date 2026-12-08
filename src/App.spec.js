@@ -1,11 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.vue'
+import { fetchCategories } from './services/categoryApi.js'
+import { fetchExpenses } from './services/expenseApi.js'
 import { fetchFixedEntries } from './services/fixedEntryApi.js'
 import { fetchProjects } from './services/projectApi.js'
 import { mountWithApp } from './test/mountWithApp.js'
 
 vi.mock('./services/projectApi.js')
 vi.mock('./services/fixedEntryApi.js')
+vi.mock('./services/expenseApi.js')
+vi.mock('./services/categoryApi.js')
+vi.mock('vue-chartjs', () => import('./test/chartStubs.js'))
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'alice', displayName: 'Alice' }) }))
 
 const familyProject = { id: 1, title: 'Family', members: [{ id: 1, userId: 'alice', displayName: 'Alice', role: 'admin' }] }
@@ -16,6 +21,8 @@ describe('App', () => {
 	beforeEach(() => {
 		vi.resetAllMocks()
 		fetchFixedEntries.mockResolvedValue([])
+		fetchExpenses.mockResolvedValue([])
+		fetchCategories.mockResolvedValue([])
 	})
 
 	afterEach(() => {
