@@ -6,8 +6,8 @@
 		<MemberSettings :project="project" :isAdmin="isAdmin" />
 		<CategorySettings :projectId="project.id" :isAdmin="isAdmin" />
 		<template v-if="isAdmin">
-			<ExportSettings :projectId="project.id" />
-			<ImportSettings :projectId="project.id" />
+			<ExportSettings :key="`export-${project.id}`" :projectId="project.id" />
+			<ImportSettings :key="`import-${project.id}`" :projectId="project.id" />
 		</template>
 	</div>
 </template>

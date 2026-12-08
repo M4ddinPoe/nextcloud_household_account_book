@@ -43,7 +43,7 @@ describe('SetupView import and export', () => {
 	beforeEach(async () => {
 		vi.resetAllMocks()
 		currentUser.uid = 'alice'
-		fetchProjects.mockResolvedValue([project])
+		fetchProjects.mockResolvedValue([project, { ...project, id: 6, title: 'Holiday' }])
 		fetchCategories.mockResolvedValue([])
 		fetchFixedEntries.mockResolvedValue([])
 		fetchExpenses.mockResolvedValue([])
@@ -112,6 +112,17 @@ describe('SetupView import and export', () => {
 		await flushPromises()
 
 		expect(importNextcloudFile).not.toHaveBeenCalled()
+	})
+
+	it('forgets the messages of the previous household account book', async () => {
+		pickNextcloudFolder.mockResolvedValue('/Backups')
+		saveExportToFiles.mockResolvedValue('/Backups/Family 2026-12-08.json')
+		await button(wrapper, 'Save export in Nextcloud').trigger('click')
+		await flushPromises()
+
+		await wrapper.setProps({ projectId: 6 })
+
+		expect(wrapper.text()).not.toContain('The export was saved')
 	})
 
 	it('is not offered to members', async () => {

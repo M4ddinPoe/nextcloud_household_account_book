@@ -6,10 +6,11 @@ import { APP_ID } from '../appId.js'
  * @return {Array<string>} one sentence per kind of change, for the success message
  */
 export function importSummaryLines(summary) {
-	const lines = [
-		n(APP_ID, '%n fixed entry imported', '%n fixed entries imported', summary.fixedEntries),
-		n(APP_ID, '%n variable expense imported', '%n variable expenses imported', summary.expenses),
-	]
+	const lines = []
+	if (summary.fixedEntries > 0) {
+		lines.push(n(APP_ID, '%n fixed entry imported', '%n fixed entries imported', summary.fixedEntries))
+	}
+	lines.push(n(APP_ID, '%n variable expense imported', '%n variable expenses imported', summary.expenses))
 	if (summary.createdMembers.length > 0) {
 		lines.push(t(APP_ID, 'New members: {names}', { names: summary.createdMembers.join(', ') }))
 	}

@@ -12,9 +12,8 @@ describe('importSummaryLines', () => {
 		])
 	})
 
-	it('leaves out members, categories and skipped bills when there are none', () => {
+	it('leaves out fixed entries, members, categories and skipped bills when there are none', () => {
 		expect(importSummaryLines({ createdMembers: [], createdCategories: [], fixedEntries: 0, expenses: 3, skipped: 0 })).toEqual([
-			'0 fixed entries imported',
 			'3 variable expenses imported',
 		])
 	})
