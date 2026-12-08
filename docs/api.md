@@ -86,6 +86,7 @@ direkt angezeigt werden.
 | 401    | Nicht angemeldet oder App-Passwort ungültig                                  |
 | 403    | Angemeldet, aber nicht berechtigt (z. B. fremder Eintrag, nur Admin erlaubt) |
 | 404    | Haushaltsbuch, Eintrag usw. nicht gefunden oder Nutzer ist kein Mitglied     |
+| 412    | Header `OCS-APIRequest: true` fehlt                                          |
 
 ## Endpunkte
 
