@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\HouseholdAccountBook\Db;
 
 use JsonSerializable;
+use OCA\HouseholdAccountBook\ResponseDefinitions;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
@@ -18,6 +19,8 @@ use OCP\DB\Types;
  * @method void setParentId(?int $parentId)
  * @method string getName()
  * @method void setName(string $name)
+ *
+ * @psalm-import-type HouseholdAccountBookCategory from ResponseDefinitions
  */
 class Category extends Entity implements JsonSerializable {
 	protected int $projectId = 0;
@@ -39,7 +42,7 @@ class Category extends Entity implements JsonSerializable {
 	}
 
 	/**
-	 * @return array{id: int, parentId: int|null, name: string}
+	 * @return HouseholdAccountBookCategory
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {

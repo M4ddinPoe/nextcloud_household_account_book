@@ -7,9 +7,12 @@ namespace OCA\HouseholdAccountBook\Service;
 use JsonSerializable;
 use OCA\HouseholdAccountBook\Db\Expense;
 use OCA\HouseholdAccountBook\Db\ExpenseShare;
+use OCA\HouseholdAccountBook\ResponseDefinitions;
 
 /**
  * An expense together with the members who share it.
+ *
+ * @psalm-import-type HouseholdAccountBookExpense from ResponseDefinitions
  */
 final class ExpenseDetails implements JsonSerializable {
 	/**
@@ -22,7 +25,7 @@ final class ExpenseDetails implements JsonSerializable {
 	}
 
 	/**
-	 * @return array{id: int, title: string, amountCents: int, categoryId: int|null, date: string, payerMemberId: int, splitMode: string, shares: list<ExpenseShare>}
+	 * @return HouseholdAccountBookExpense
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
@@ -34,7 +37,7 @@ final class ExpenseDetails implements JsonSerializable {
 			'date' => $this->expense->formattedDate(),
 			'payerMemberId' => $this->expense->getPayerMemberId(),
 			'splitMode' => $this->expense->getSplitMode(),
-			'shares' => $this->shares,
+			'shares' => array_map(static fn (ExpenseShare $share): array => $share->jsonSerialize(), $this->shares),
 		];
 	}
 }
