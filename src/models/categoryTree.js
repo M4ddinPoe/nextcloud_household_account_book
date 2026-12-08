@@ -1,7 +1,7 @@
 /**
- * Turns the flat category list of the API into a tree; siblings are sorted by name.
+ * Turns the flat category list of the API into a tree; siblings keep their saved order.
  *
- * @param {Array<{id: number, parentId: number|null, name: string}>} categories flat list
+ * @param {Array<{id: number, parentId: number|null, name: string, sortOrder: number}>} categories flat list
  * @return {Array<{id: number, name: string, children: Array<object>}>} top level categories with nested children
  */
 export function buildCategoryTree(categories) {
@@ -15,7 +15,7 @@ export function buildCategoryTree(categories) {
 function childrenOf(categories, parentId) {
 	return categories
 		.filter((category) => category.parentId === parentId)
-		.sort((first, second) => first.name.localeCompare(second.name))
+		.sort((first, second) => first.sortOrder - second.sortOrder || first.id - second.id)
 		.map((category) => ({ id: category.id, name: category.name, children: childrenOf(categories, category.id) }))
 }
 

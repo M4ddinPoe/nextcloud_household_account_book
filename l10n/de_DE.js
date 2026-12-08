@@ -63,6 +63,8 @@ OC.L10N.register(
 		"Month": "Monat",
 		"Monthly expenses": "Monatliche Ausgaben",
 		"Monthly summary": "Monatliche Zusammenfassung",
+		"Move down": "Nach unten verschieben",
+		"Move up": "Nach oben verschieben",
 		"Music": "Musik",
 		"Name of a member without Nextcloud account": "Name eines Mitglieds ohne Nextcloud-Konto",
 		"Name of the category": "Name der Kategorie",

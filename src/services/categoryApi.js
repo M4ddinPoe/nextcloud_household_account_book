@@ -41,6 +41,17 @@ export async function renameCategory(projectId, categoryId, name) {
 
 /**
  * @param {number} projectId household account book
+ * @param {number} categoryId category to move among its siblings
+ * @param {'up'|'down'} direction one position up or down
+ * @return {Promise<Array<object>>} all categories in their new order
+ */
+export async function moveCategory(projectId, categoryId, direction) {
+	const response = await axios.post(`${categoriesUrl(projectId, categoryId)}/move`, { direction })
+	return response.data
+}
+
+/**
+ * @param {number} projectId household account book
  * @param {number} categoryId category to delete together with its subcategories
  * @return {Promise<Array<number>>} ids of all deleted categories
  */

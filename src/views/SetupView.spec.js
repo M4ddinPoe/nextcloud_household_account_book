@@ -2,7 +2,7 @@ import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CategoryNameForm from '../components/setup/CategoryNameForm.vue'
 import SetupView from './SetupView.vue'
-import { createCategory, deleteCategory, fetchCategories } from '../services/categoryApi.js'
+import { createCategory, deleteCategory, fetchCategories, moveCategory } from '../services/categoryApi.js'
 import { fetchFixedEntries } from '../services/fixedEntryApi.js'
 import { fetchProjects } from '../services/projectApi.js'
 import { removeMember } from '../services/projectSettingsApi.js'
@@ -34,6 +34,20 @@ describe('SetupView', () => {
 	let wrapper = null
 
 	/**
+	 * @param {string} name visible name of the category
+	 */
+	function categoryNode(name) {
+		return wrapper.findAll('.category-node').find((node) => node.find('.category-node__name').text() === name)
+	}
+
+	/**
+	 * @return {Array<string>} names of the top level categories in the shown order
+	 */
+	function topLevelNames() {
+		return wrapper.findAll('.category-settings > ul > .category-node > .category-node__row .category-node__name').map((name) => name.text())
+	}
+
+	/**
 	 * @param {string} userId Nextcloud user who opens the page
 	 */
 	async function mountAs(userId) {
@@ -46,8 +60,9 @@ describe('SetupView', () => {
 		vi.resetAllMocks()
 		fetchProjects.mockResolvedValue([structuredClone(project)])
 		fetchCategories.mockResolvedValue([
-			{ id: 1, parentId: null, name: 'Transport' },
-			{ id: 2, parentId: 1, name: 'Auto' },
+			{ id: 1, parentId: null, name: 'Transport', sortOrder: 0 },
+			{ id: 2, parentId: 1, name: 'Auto', sortOrder: 0 },
+			{ id: 3, parentId: null, name: 'Leben', sortOrder: 1 },
 		])
 		fetchFixedEntries.mockResolvedValue([])
 	})
@@ -87,6 +102,29 @@ describe('SetupView', () => {
 
 		expect(createCategory).toHaveBeenCalledWith(5, 2, 'Tanken')
 		expect(wrapper.text()).toContain('Tanken')
+	})
+
+	it('shows the categories in their saved order and disables arrows at the edges', async () => {
+		await mountAs('alice')
+
+		expect(topLevelNames()).toEqual(['Transport', 'Leben'])
+		expect(button(categoryNode('Transport'), 'Move up').attributes('disabled')).toBeDefined()
+		expect(button(categoryNode('Leben'), 'Move down').attributes('disabled')).toBeDefined()
+	})
+
+	it('moves a category and shows the new order', async () => {
+		moveCategory.mockResolvedValue([
+			{ id: 1, parentId: null, name: 'Transport', sortOrder: 1 },
+			{ id: 2, parentId: 1, name: 'Auto', sortOrder: 0 },
+			{ id: 3, parentId: null, name: 'Leben', sortOrder: 0 },
+		])
+		await mountAs('alice')
+
+		await button(categoryNode('Leben'), 'Move up').trigger('click')
+		await flushPromises()
+
+		expect(moveCategory).toHaveBeenCalledWith(5, 3, 'up')
+		expect(topLevelNames()).toEqual(['Leben', 'Transport'])
 	})
 
 	it('deletes a category with its subcategories after confirmation', async () => {

@@ -1,13 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { createCategory, deleteCategory, fetchCategories, renameCategory } from '../services/categoryApi.js'
+import { createCategory, deleteCategory, fetchCategories, moveCategory, renameCategory } from '../services/categoryApi.js'
 
 export const useCategoryStore = defineStore('categories', () => {
 	const categoriesByProject = ref({})
 
 	/**
 	 * @param {number} projectId household account book
-	 * @return {Array<{id: number, parentId: number|null, name: string}>} categories as flat list
+	 * @return {Array<{id: number, parentId: number|null, name: string, sortOrder: number}>} categories as flat list
 	 */
 	function categoriesOf(projectId) {
 		return categoriesByProject.value[projectId] ?? []
@@ -43,6 +43,15 @@ export const useCategoryStore = defineStore('categories', () => {
 
 	/**
 	 * @param {number} projectId household account book
+	 * @param {number} categoryId category to move among its siblings
+	 * @param {'up'|'down'} direction one position up or down
+	 */
+	async function changeCategoryPosition(projectId, categoryId, direction) {
+		categoriesByProject.value[projectId] = await moveCategory(projectId, categoryId, direction)
+	}
+
+	/**
+	 * @param {number} projectId household account book
 	 * @param {number} categoryId category to delete together with its subcategories
 	 */
 	async function removeCategory(projectId, categoryId) {
@@ -50,5 +59,5 @@ export const useCategoryStore = defineStore('categories', () => {
 		categoriesByProject.value[projectId] = categoriesOf(projectId).filter((category) => !deletedIds.includes(category.id))
 	}
 
-	return { categoriesOf, loadCategories, addCategory, changeCategoryName, removeCategory }
+	return { categoriesOf, loadCategories, addCategory, changeCategoryName, changeCategoryPosition, removeCategory }
 })

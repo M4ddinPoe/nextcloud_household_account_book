@@ -7,11 +7,13 @@
 		</p>
 		<ul>
 			<CategoryNode
-				v-for="node in categoryTree"
+				v-for="(node, index) in categoryTree"
 				:key="node.id"
 				:node="node"
 				:projectId="projectId"
 				:isAdmin="isAdmin"
+				:isFirst="index === 0"
+				:isLast="index === categoryTree.length - 1"
 				@error="showError" />
 		</ul>
 		<CategoryNameForm

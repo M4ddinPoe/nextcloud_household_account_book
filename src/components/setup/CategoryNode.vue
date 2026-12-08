@@ -9,6 +9,12 @@
 		<div v-else class="category-node__row">
 			<span class="category-node__name">{{ node.name }}</span>
 			<template v-if="isAdmin">
+				<IconButton :label="t(APP_ID, 'Move up')" :disabled="isFirst" @click="move('up')">
+					<IconArrowUp :size="20" />
+				</IconButton>
+				<IconButton :label="t(APP_ID, 'Move down')" :disabled="isLast" @click="move('down')">
+					<IconArrowDown :size="20" />
+				</IconButton>
 				<IconButton :label="t(APP_ID, 'Add subcategory')" @click="isAddingChild = true">
 					<IconPlus :size="20" />
 				</IconButton>
@@ -22,11 +28,14 @@
 		</div>
 		<ul class="category-node__children">
 			<CategoryNode
-				v-for="child in node.children"
+				v-for="(child, index) in node.children"
 				:key="child.id"
 				:node="child"
 				:projectId="projectId"
-				:isAdmin="isAdmin" />
+				:isAdmin="isAdmin"
+				:isFirst="index === 0"
+				:isLast="index === node.children.length - 1"
+				@error="(error) => emit('error', error)" />
 			<li v-if="isAddingChild">
 				<CategoryNameForm
 					:label="t(APP_ID, 'Name of the subcategory')"
@@ -40,6 +49,8 @@
 <script setup>
 import { n, t } from '@nextcloud/l10n'
 import { ref } from 'vue'
+import IconArrowDown from 'vue-material-design-icons/ArrowDown.vue'
+import IconArrowUp from 'vue-material-design-icons/ArrowUp.vue'
 import IconDelete from 'vue-material-design-icons/Delete.vue'
 import IconPencil from 'vue-material-design-icons/Pencil.vue'
 import IconPlus from 'vue-material-design-icons/Plus.vue'
@@ -54,6 +65,8 @@ const props = defineProps({
 	node: { type: Object, required: true },
 	projectId: { type: Number, required: true },
 	isAdmin: { type: Boolean, required: true },
+	isFirst: { type: Boolean, default: false },
+	isLast: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['error'])
@@ -77,6 +90,19 @@ function deleteQuestion() {
 				subcategoryCount,
 				{ name: props.node.name },
 			)
+}
+
+/**
+ * Moves the category one position among its siblings.
+ *
+ * @param {'up'|'down'} direction one position up or down
+ */
+async function move(direction) {
+	try {
+		await categoryStore.changeCategoryPosition(props.projectId, props.node.id, direction)
+	} catch (error) {
+		emit('error', error)
+	}
 }
 
 /**
