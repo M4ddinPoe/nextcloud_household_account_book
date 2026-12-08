@@ -51,6 +51,8 @@ describe('DashboardView', () => {
 		wrapper?.unmount()
 		wrapper = null
 		vi.useRealTimers()
+		document.body.removeAttribute('data-themes')
+		document.body.style.removeProperty('--color-main-background')
 		vi.restoreAllMocks()
 	})
 
@@ -66,6 +68,18 @@ describe('DashboardView', () => {
 		expect(shared.data).toEqual([90000, 90000, 90000, 90000, 90000, 90000])
 		expect(bobVariable.data).toEqual([0, 0, 0, 0, 0, 3000])
 		expect(datasets.some((dataset) => dataset.data.includes(300000))).toBe(false)
+	})
+
+	it('repaints the charts when Nextcloud switches to the dark theme', async () => {
+		const aliceFixedColor = () => chart(wrapper, 'Bar')[0].props('data').datasets.find((dataset) => dataset.label === 'Alice').backgroundColor
+		expect(aliceFixedColor()).toBe('#257de0')
+
+		document.body.style.setProperty('--color-main-background', '#171717')
+		document.body.setAttribute('data-themes', 'dark')
+		await new Promise((resolve) => setTimeout(resolve))
+		await wrapper.vm.$nextTick()
+
+		expect(aliceFixedColor()).toBe('#338ced')
 	})
 
 	it('hides the fixed costs when they are switched off', async () => {

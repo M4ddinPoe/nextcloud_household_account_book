@@ -81,8 +81,8 @@ import MonthlyCostsChart from '../components/dashboard/MonthlyCostsChart.vue'
 import BalanceSection from '../components/expenses/BalanceSection.vue'
 import IconButton from '../components/IconButton.vue'
 import { APP_ID } from '../appId.js'
-import { chartTheme } from '../components/dashboard/chartSetup.js'
 import { useCategoryCosts } from '../components/dashboard/useCategoryCosts.js'
+import { useChartTheme } from '../components/dashboard/useChartTheme.js'
 import { useDashboardData } from '../components/dashboard/useDashboardData.js'
 import { useMemberCosts } from '../components/dashboard/useMemberCosts.js'
 import { firstDayOf, monthOf, monthsEndingWith } from '../models/dashboard/months.js'
@@ -93,7 +93,7 @@ const props = defineProps({
 	projectId: { type: Number, required: true },
 })
 
-const theme = chartTheme()
+const theme = useChartTheme()
 const monthCount = ref(6)
 const lastMonth = ref(monthOf(localIsoDate()))
 const selectedKeys = ref([])

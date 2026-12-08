@@ -15,7 +15,7 @@ import { fixedCostsPerMember, memberKey, SHARED_KEY, variableCostsPerMember } fr
  * @param {import('vue').Ref<Array<string>>} sources.months months as "YYYY-MM", oldest first
  * @param {import('vue').Ref<Array<string>>} sources.monthLabels one label per month
  * @param {import('vue').Ref<{fixed: boolean, variable: boolean}>} sources.visibleStacks which stacks to draw
- * @param {object} theme result of chartTheme
+ * @param {import('vue').Ref<{isDark: boolean}>} theme chart theme from useChartTheme
  */
 export function useMemberCosts({ project, entries, expenses, months, monthLabels, visibleStacks }, theme) {
 	const members = computed(() => project.value.members)
@@ -34,7 +34,7 @@ export function useMemberCosts({ project, entries, expenses, months, monthLabels
 	 */
 	function colorOf(key) {
 		const memberIndex = members.value.findIndex((member) => memberKey(member.id) === key)
-		return memberIndex === -1 ? neutralColor(theme.isDark) : slotColor(memberIndex, theme.isDark)
+		return memberIndex === -1 ? neutralColor(theme.value.isDark) : slotColor(memberIndex, theme.value.isDark)
 	}
 
 	const chartData = computed(() => {

@@ -30,7 +30,7 @@ function categoryNamer(categories) {
  * @param {import('vue').Ref<Array<string>>} sources.months months as "YYYY-MM", oldest first
  * @param {import('vue').Ref<Array<string>>} sources.monthLabels one label per month
  * @param {import('vue').Ref<Array<number|string>>} sources.selectedKeys categories shown on their own
- * @param {object} theme result of chartTheme
+ * @param {import('vue').Ref<{isDark: boolean}>} theme chart theme from useChartTheme
  */
 export function useCategoryCosts({ categories, entries, expenses, months, monthLabels, selectedKeys }, theme) {
 	const topLevelOf = computed(() => topLevelCategoryResolver(categories.value))
@@ -47,7 +47,7 @@ export function useCategoryCosts({ categories, entries, expenses, months, monthL
 	 * @param {number|string} key top level category id, UNCATEGORIZED_KEY or OTHER_KEY
 	 */
 	function colorOf(key) {
-		return slots.value.has(key) ? slotColor(slots.value.get(key), theme.isDark) : neutralColor(theme.isDark)
+		return slots.value.has(key) ? slotColor(slots.value.get(key), theme.value.isDark) : neutralColor(theme.value.isDark)
 	}
 
 	const trendCosts = computed(() => foldUnselected(totalCosts.value, selectedKeys.value))
