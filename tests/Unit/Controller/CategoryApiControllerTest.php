@@ -46,6 +46,15 @@ class CategoryApiControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}
 
+	public function testMovePassesTheDirection(): void {
+		$categories = [Category::create(5, null, 'Leben')];
+		$this->categoryService->expects($this->once())->method('move')->with(5, 'alice', 1, 'up')->willReturn($categories);
+
+		$response = $this->controller->move(5, 1, 'up');
+
+		$this->assertSame($categories, $response->getData());
+	}
+
 	public function testDestroyReturnsAllDeletedIds(): void {
 		$this->categoryService->method('delete')->with(5, 'alice', 1)->willReturn([1, 2, 3]);
 

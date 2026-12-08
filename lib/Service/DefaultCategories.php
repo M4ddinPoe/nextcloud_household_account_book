@@ -72,8 +72,9 @@ class DefaultCategories {
 	 * @param array<string, array<string, mixed>> $categoryTree
 	 */
 	private function createLevel(int $projectId, ?int $parentId, array $categoryTree, IL10N $translations): void {
+		$position = 0;
 		foreach ($categoryTree as $name => $subcategoryTree) {
-			$category = Category::create($projectId, $parentId, $translations->t($name));
+			$category = Category::create($projectId, $parentId, $translations->t($name), $position++);
 			$savedCategory = $this->categoryMapper->insert($category);
 			/** @var array<string, array<string, mixed>> $subcategoryTree */
 			$this->createLevel($projectId, $savedCategory->getId(), $subcategoryTree, $translations);

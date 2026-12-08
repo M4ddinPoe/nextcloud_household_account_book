@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { buildCategoryTree, categoryOptions, countDescendants } from './categoryTree.js'
 
 const categories = [
-	{ id: 4, parentId: null, name: 'Transport' },
-	{ id: 5, parentId: 4, name: 'Auto' },
-	{ id: 6, parentId: 5, name: 'Werkstatt' },
-	{ id: 7, parentId: 5, name: 'Tanken' },
-	{ id: 1, parentId: null, name: 'Leben' },
+	{ id: 4, parentId: null, name: 'Transport', sortOrder: 1 },
+	{ id: 5, parentId: 4, name: 'Auto', sortOrder: 0 },
+	{ id: 6, parentId: 5, name: 'Werkstatt', sortOrder: 1 },
+	{ id: 7, parentId: 5, name: 'Tanken', sortOrder: 0 },
+	{ id: 1, parentId: null, name: 'Leben', sortOrder: 0 },
 ]
 
 describe('category tree', () => {
-	it('nests categories and sorts siblings by name', () => {
+	it('nests categories and keeps the saved order of siblings', () => {
 		expect(buildCategoryTree(categories)).toEqual([
 			{ id: 1, name: 'Leben', children: [] },
 			{
@@ -23,6 +23,16 @@ describe('category tree', () => {
 				}],
 			},
 		])
+	})
+
+	it('orders siblings by their saved position instead of their name', () => {
+		const sorted = buildCategoryTree([
+			{ id: 1, parentId: null, name: 'Auto', sortOrder: 2 },
+			{ id: 2, parentId: null, name: 'Zoo', sortOrder: 0 },
+			{ id: 3, parentId: null, name: 'Miete', sortOrder: 1 },
+		])
+
+		expect(sorted.map((node) => node.name)).toEqual(['Zoo', 'Miete', 'Auto'])
 	})
 
 	it('counts subcategories at any depth', () => {

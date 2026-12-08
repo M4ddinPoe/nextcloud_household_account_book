@@ -5,17 +5,18 @@
 			:label="t(APP_ID, 'Name of a member without Nextcloud account')"
 			:maxlength="255"
 			@keydown.enter.prevent="add" />
-		<NcButton :disabled="!canAdd" @click="add">
-			{{ t(APP_ID, 'Add') }}
-		</NcButton>
+		<IconButton :label="t(APP_ID, 'Add')" :disabled="!canAdd" @click="add">
+			<IconAccountPlus :size="20" />
+		</IconButton>
 	</div>
 </template>
 
 <script setup>
 import { t } from '@nextcloud/l10n'
 import { computed, ref } from 'vue'
-import NcButton from '@nextcloud/vue/components/NcButton'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import IconAccountPlus from 'vue-material-design-icons/AccountPlus.vue'
+import IconButton from './IconButton.vue'
 import { APP_ID } from '../appId.js'
 
 const emit = defineEmits(['add'])

@@ -8,12 +8,12 @@
 				:size="32" />
 			<span class="member-list__name">{{ member.displayName }}</span>
 			<span class="member-list__role">{{ roleLabel(member) }}</span>
-			<NcButton
+			<IconButton
 				v-if="removable && !member.isAdmin"
-				variant="tertiary"
+				:label="t(APP_ID, 'Remove')"
 				@click="emit('remove', member.key)">
-				{{ t(APP_ID, 'Remove') }}
-			</NcButton>
+				<IconAccountRemove :size="20" />
+			</IconButton>
 		</li>
 	</ul>
 </template>
@@ -21,7 +21,8 @@
 <script setup>
 import { t } from '@nextcloud/l10n'
 import NcAvatar from '@nextcloud/vue/components/NcAvatar'
-import NcButton from '@nextcloud/vue/components/NcButton'
+import IconAccountRemove from 'vue-material-design-icons/AccountRemove.vue'
+import IconButton from './IconButton.vue'
 import { APP_ID } from '../appId.js'
 
 defineProps({

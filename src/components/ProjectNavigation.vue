@@ -22,7 +22,11 @@
 		<template #footer>
 			<NcAppNavigationItem
 				:name="t(APP_ID, 'Setup')"
-				:to="{ name: ROUTE_SETUP, params: { projectId: project.id } }" />
+				:to="{ name: ROUTE_SETUP, params: { projectId: project.id } }">
+				<template #icon>
+					<IconCog :size="20" />
+				</template>
+			</NcAppNavigationItem>
 		</template>
 	</NcAppNavigation>
 </template>
@@ -34,6 +38,7 @@ import { useRoute, useRouter } from 'vue-router'
 import NcAppNavigation from '@nextcloud/vue/components/NcAppNavigation'
 import NcAppNavigationItem from '@nextcloud/vue/components/NcAppNavigationItem'
 import NcSelect from '@nextcloud/vue/components/NcSelect'
+import IconCog from 'vue-material-design-icons/Cog.vue'
 import { APP_ID } from '../appId.js'
 import { ROUTE_CREATE_PROJECT, ROUTE_DASHBOARD, ROUTE_OVERVIEW, ROUTE_SETUP, ROUTE_VARIABLE_COSTS } from '../routeNames.js'
 import { useProjectStore } from '../store/projects.js'

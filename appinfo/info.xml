@@ -8,7 +8,7 @@
 	<summary lang="de">Einnahmen und Ausgaben des Haushalts im Blick behalten</summary>
 	<description><![CDATA[A household account book for Nextcloud to record and evaluate income and expenses.]]></description>
 	<description lang="de"><![CDATA[Ein Haushaltsbuch für Nextcloud, um Einnahmen und Ausgaben zu erfassen und auszuwerten.]]></description>
-	<version>0.5.0</version>
+	<version>0.6.0</version>
 	<licence>agpl</licence>
 	<author>Martin Pöpel</author>
 	<namespace>HouseholdAccountBook</namespace>
@@ -17,6 +17,7 @@
 	<repository type="git">https://github.com/M4ddinPoe/nextcloud_household_account_book</repository>
 	<dependencies>
 		<php min-version="8.2"/>
+		<lib>intl</lib>
 		<nextcloud min-version="34" max-version="35"/>
 	</dependencies>
 	<navigations>

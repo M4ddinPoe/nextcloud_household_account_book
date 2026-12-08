@@ -74,7 +74,7 @@
 import { t } from '@nextcloud/l10n'
 import { computed, ref } from 'vue'
 import IconPlus from 'vue-material-design-icons/Plus.vue'
-import IconButton from '../overview/IconButton.vue'
+import IconButton from '../IconButton.vue'
 import ExpenseForm from './ExpenseForm.vue'
 import ExpenseRow from './ExpenseRow.vue'
 import { APP_ID } from '../../appId.js'

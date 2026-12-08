@@ -11,7 +11,7 @@ use OCP\DB\Types;
 
 /**
  * A category of a household account book. Categories form a tree: top level
- * categories have no parent id.
+ * categories have no parent id. Siblings are shown in ascending sort order.
  *
  * @method int getProjectId()
  * @method void setProjectId(int $projectId)
@@ -19,6 +19,8 @@ use OCP\DB\Types;
  * @method void setParentId(?int $parentId)
  * @method string getName()
  * @method void setName(string $name)
+ * @method int getSortOrder()
+ * @method void setSortOrder(int $sortOrder)
  *
  * @psalm-import-type HouseholdAccountBookCategory from ResponseDefinitions
  */
@@ -26,18 +28,21 @@ class Category extends Entity implements JsonSerializable {
 	protected int $projectId = 0;
 	protected ?int $parentId = null;
 	protected string $name = '';
+	protected int $sortOrder = 0;
 
 	public function __construct() {
 		$this->addType('projectId', Types::INTEGER);
 		$this->addType('parentId', Types::INTEGER);
 		$this->addType('name', Types::STRING);
+		$this->addType('sortOrder', Types::INTEGER);
 	}
 
-	public static function create(int $projectId, ?int $parentId, string $name): self {
+	public static function create(int $projectId, ?int $parentId, string $name, int $sortOrder = 0): self {
 		$category = new self();
 		$category->setProjectId($projectId);
 		$category->setParentId($parentId);
 		$category->setName($name);
+		$category->setSortOrder($sortOrder);
 		return $category;
 	}
 
@@ -50,6 +55,7 @@ class Category extends Entity implements JsonSerializable {
 			'id' => $this->getId(),
 			'parentId' => $this->getParentId(),
 			'name' => $this->getName(),
+			'sortOrder' => $this->getSortOrder(),
 		];
 	}
 }
