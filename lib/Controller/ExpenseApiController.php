@@ -18,9 +18,6 @@ use OCP\IUserSession;
 class ExpenseApiController extends Controller {
 	use RespondsWithJson;
 
-	private const EXPENSES_URL = '/api/projects/{projectId}/expenses';
-	private const EXPENSE_URL = '/api/projects/{projectId}/expenses/{expenseId}';
-
 	public function __construct(
 		IRequest $request,
 		private ExpenseService $expenseService,
@@ -31,7 +28,7 @@ class ExpenseApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'GET', url: self::EXPENSES_URL)]
+	#[FrontpageRoute(verb: 'GET', url: '/api/projects/{projectId}/expenses')]
 	public function index(int $projectId): JSONResponse {
 		return $this->respond(fn () => $this->expenseService->findAll($projectId, $this->currentUserId()));
 	}
@@ -40,7 +37,7 @@ class ExpenseApiController extends Controller {
 	 * @param array<array-key, mixed> $shares list of {memberId, basisPoints}
 	 */
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'POST', url: self::EXPENSES_URL)]
+	#[FrontpageRoute(verb: 'POST', url: '/api/projects/{projectId}/expenses')]
 	public function create(int $projectId, string $title = '', int $amountCents = 0, ?int $categoryId = null, string $date = '', int $payerMemberId = 0, string $splitMode = '', array $shares = []): JSONResponse {
 		return $this->respond(function () use ($projectId, $title, $amountCents, $categoryId, $date, $payerMemberId, $splitMode, $shares) {
 			$input = $this->inputParser->parse($title, $amountCents, $categoryId, $date, $payerMemberId, $splitMode, $shares);
@@ -52,7 +49,7 @@ class ExpenseApiController extends Controller {
 	 * @param array<array-key, mixed> $shares list of {memberId, basisPoints}
 	 */
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'PUT', url: self::EXPENSE_URL)]
+	#[FrontpageRoute(verb: 'PUT', url: '/api/projects/{projectId}/expenses/{expenseId}')]
 	public function update(int $projectId, int $expenseId, string $title = '', int $amountCents = 0, ?int $categoryId = null, string $date = '', int $payerMemberId = 0, string $splitMode = '', array $shares = []): JSONResponse {
 		return $this->respond(function () use ($projectId, $expenseId, $title, $amountCents, $categoryId, $date, $payerMemberId, $splitMode, $shares) {
 			$input = $this->inputParser->parse($title, $amountCents, $categoryId, $date, $payerMemberId, $splitMode, $shares);
@@ -61,7 +58,7 @@ class ExpenseApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'DELETE', url: self::EXPENSE_URL)]
+	#[FrontpageRoute(verb: 'DELETE', url: '/api/projects/{projectId}/expenses/{expenseId}')]
 	public function destroy(int $projectId, int $expenseId): JSONResponse {
 		return $this->respond(fn () => $this->expenseService->delete($projectId, $expenseId, $this->currentUserId()));
 	}

@@ -18,9 +18,6 @@ use OCP\IUserSession;
 class FixedEntryApiController extends Controller {
 	use RespondsWithJson;
 
-	private const ENTRIES_URL = '/api/projects/{projectId}/fixed-entries';
-	private const ENTRY_URL = '/api/projects/{projectId}/fixed-entries/{entryId}';
-
 	public function __construct(
 		IRequest $request,
 		private FixedEntryService $fixedEntryService,
@@ -31,13 +28,13 @@ class FixedEntryApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'GET', url: self::ENTRIES_URL)]
+	#[FrontpageRoute(verb: 'GET', url: '/api/projects/{projectId}/fixed-entries')]
 	public function index(int $projectId): JSONResponse {
 		return $this->respond(fn () => $this->fixedEntryService->findAll($projectId, $this->currentUserId()));
 	}
 
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'POST', url: self::ENTRIES_URL)]
+	#[FrontpageRoute(verb: 'POST', url: '/api/projects/{projectId}/fixed-entries')]
 	public function create(int $projectId, string $title = '', int $amountCents = 0, string $type = '', ?int $memberId = null, ?int $categoryId = null): JSONResponse {
 		return $this->respond(function () use ($projectId, $title, $amountCents, $type, $memberId, $categoryId) {
 			$input = $this->inputParser->parse($title, $amountCents, $type, $memberId, $categoryId);
@@ -46,7 +43,7 @@ class FixedEntryApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'PUT', url: self::ENTRY_URL)]
+	#[FrontpageRoute(verb: 'PUT', url: '/api/projects/{projectId}/fixed-entries/{entryId}')]
 	public function update(int $projectId, int $entryId, string $title = '', int $amountCents = 0, string $type = '', ?int $memberId = null, ?int $categoryId = null): JSONResponse {
 		return $this->respond(function () use ($projectId, $entryId, $title, $amountCents, $type, $memberId, $categoryId) {
 			$input = $this->inputParser->parse($title, $amountCents, $type, $memberId, $categoryId);
@@ -55,7 +52,7 @@ class FixedEntryApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'DELETE', url: self::ENTRY_URL)]
+	#[FrontpageRoute(verb: 'DELETE', url: '/api/projects/{projectId}/fixed-entries/{entryId}')]
 	public function destroy(int $projectId, int $entryId): JSONResponse {
 		return $this->respond(fn () => $this->fixedEntryService->delete($projectId, $entryId, $this->currentUserId()));
 	}
