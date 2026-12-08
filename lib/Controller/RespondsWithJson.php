@@ -10,14 +10,13 @@ use OCA\HouseholdAccountBook\Exception\InvalidInputException;
 use OCA\HouseholdAccountBook\Exception\NotFoundException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IUserSession;
 
 /**
  * Runs a controller action and turns the app's exceptions into JSON error responses.
- *
- * @property IUserSession $userSession
  */
 trait RespondsWithJson {
+	use ReadsCurrentUserId;
+
 	/**
 	 * @param Http::STATUS_* $successStatus
 	 */
@@ -31,9 +30,5 @@ trait RespondsWithJson {
 		} catch (InvalidInputException $exception) {
 			return new JSONResponse(['message' => $exception->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
-	}
-
-	private function currentUserId(): string {
-		return $this->userSession->getUser()?->getUID() ?? '';
 	}
 }
