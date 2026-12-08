@@ -24,10 +24,10 @@ const project = {
 
 /**
  * @param {object} wrapper mounted component
- * @param {string} text visible button text
+ * @param {string} label accessible label of the icon button
  */
-function button(wrapper, text) {
-	return wrapper.findAll('button').find((candidate) => candidate.text() === text)
+function button(wrapper, label) {
+	return wrapper.findAll('button').find((candidate) => candidate.attributes('aria-label') === label)
 }
 
 describe('SetupView', () => {

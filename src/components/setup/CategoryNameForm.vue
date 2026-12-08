@@ -5,12 +5,16 @@
 			:label="label"
 			:maxlength="255"
 			required />
-		<NcButton type="submit" variant="primary" :disabled="name.trim() === '' || isSaving">
-			{{ t(APP_ID, 'Save') }}
-		</NcButton>
-		<NcButton variant="tertiary" @click="emit('done')">
-			{{ t(APP_ID, 'Cancel') }}
-		</NcButton>
+		<IconButton
+			type="submit"
+			variant="primary"
+			:label="t(APP_ID, 'Save')"
+			:disabled="name.trim() === '' || isSaving">
+			<IconCheck :size="20" />
+		</IconButton>
+		<IconButton :label="t(APP_ID, 'Cancel')" @click="emit('done')">
+			<IconClose :size="20" />
+		</IconButton>
 		<NcNoteCard v-if="errorMessage" type="error" :text="errorMessage" />
 	</form>
 </template>
@@ -18,9 +22,11 @@
 <script setup>
 import { t } from '@nextcloud/l10n'
 import { ref } from 'vue'
-import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import IconCheck from 'vue-material-design-icons/Check.vue'
+import IconClose from 'vue-material-design-icons/Close.vue'
+import IconButton from '../IconButton.vue'
 import { APP_ID } from '../../appId.js'
 
 const props = defineProps({

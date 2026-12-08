@@ -9,15 +9,15 @@
 		<div v-else class="category-node__row">
 			<span class="category-node__name">{{ node.name }}</span>
 			<template v-if="isAdmin">
-				<NcButton variant="tertiary" @click="isAddingChild = true">
-					{{ t(APP_ID, 'Add subcategory') }}
-				</NcButton>
-				<NcButton variant="tertiary" @click="isRenaming = true">
-					{{ t(APP_ID, 'Rename') }}
-				</NcButton>
-				<NcButton variant="tertiary" @click="remove">
-					{{ t(APP_ID, 'Delete') }}
-				</NcButton>
+				<IconButton :label="t(APP_ID, 'Add subcategory')" @click="isAddingChild = true">
+					<IconPlus :size="20" />
+				</IconButton>
+				<IconButton :label="t(APP_ID, 'Rename')" @click="isRenaming = true">
+					<IconPencil :size="20" />
+				</IconButton>
+				<IconButton :label="t(APP_ID, 'Delete')" @click="remove">
+					<IconDelete :size="20" />
+				</IconButton>
 			</template>
 		</div>
 		<ul class="category-node__children">
@@ -40,7 +40,10 @@
 <script setup>
 import { n, t } from '@nextcloud/l10n'
 import { ref } from 'vue'
-import NcButton from '@nextcloud/vue/components/NcButton'
+import IconDelete from 'vue-material-design-icons/Delete.vue'
+import IconPencil from 'vue-material-design-icons/Pencil.vue'
+import IconPlus from 'vue-material-design-icons/Plus.vue'
+import IconButton from '../IconButton.vue'
 import CategoryNameForm from './CategoryNameForm.vue'
 import { APP_ID } from '../../appId.js'
 import { countDescendants } from '../../models/categoryTree.js'

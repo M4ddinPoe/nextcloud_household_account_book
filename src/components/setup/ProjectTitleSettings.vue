@@ -8,18 +8,24 @@
 			:disabled="!isAdmin"
 			required />
 		<NcNoteCard v-if="errorMessage" type="error" :text="errorMessage" />
-		<NcButton v-if="isAdmin" type="submit" :disabled="!hasChanges || isSaving">
-			{{ t(APP_ID, 'Save title') }}
-		</NcButton>
+		<IconButton
+			v-if="isAdmin"
+			type="submit"
+			variant="primary"
+			:label="t(APP_ID, 'Save title')"
+			:disabled="!hasChanges || isSaving">
+			<IconCheck :size="20" />
+		</IconButton>
 	</form>
 </template>
 
 <script setup>
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
-import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import NcTextField from '@nextcloud/vue/components/NcTextField'
+import IconCheck from 'vue-material-design-icons/Check.vue'
+import IconButton from '../IconButton.vue'
 import { APP_ID } from '../../appId.js'
 import { useProjectSettingsStore } from '../../store/projectSettings.js'
 

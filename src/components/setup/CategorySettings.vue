@@ -19,17 +19,18 @@
 			:label="t(APP_ID, 'Name of the category')"
 			:saveName="(name) => categoryStore.addCategory(projectId, null, name)"
 			@done="isAdding = false" />
-		<NcButton v-else-if="isAdmin" @click="isAdding = true">
-			{{ t(APP_ID, 'Add category') }}
-		</NcButton>
+		<IconButton v-else-if="isAdmin" :label="t(APP_ID, 'Add category')" @click="isAdding = true">
+			<IconPlus :size="20" />
+		</IconButton>
 	</section>
 </template>
 
 <script setup>
 import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
-import NcButton from '@nextcloud/vue/components/NcButton'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
+import IconPlus from 'vue-material-design-icons/Plus.vue'
+import IconButton from '../IconButton.vue'
 import CategoryNameForm from './CategoryNameForm.vue'
 import CategoryNode from './CategoryNode.vue'
 import { APP_ID } from '../../appId.js'
