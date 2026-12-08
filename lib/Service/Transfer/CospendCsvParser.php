@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Service\Transfer;
 
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCP\IL10N;
 
 /**
@@ -25,7 +25,7 @@ class CospendCsvParser {
 	public function parse(string $content): ImportData {
 		$sections = CsvSections::read($content);
 		$bills = self::sectionWith($sections, self::BILL_COLUMNS)
-			?? throw new InvalidImportException($this->l10n->t('The file is not a Cospend CSV export.'));
+			?? throw new InvalidTransferException($this->l10n->t('The file is not a Cospend CSV export.'));
 		$categoryNames = self::categoryNames(self::sectionWith($sections, self::CATEGORY_COLUMNS) ?? []);
 		$memberWeights = self::memberWeights(self::sectionWith($sections, self::MEMBER_COLUMNS) ?? []);
 		$expenses = array_values(array_filter(array_map(

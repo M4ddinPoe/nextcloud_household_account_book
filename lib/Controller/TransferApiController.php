@@ -14,9 +14,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 
-/**
- * Export and import of a household account book on the setup page.
- */
 class TransferApiController extends Controller {
 	use RespondsWithJson;
 

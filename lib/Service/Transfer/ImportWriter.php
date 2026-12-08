@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Service\Transfer;
 
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
 use OCA\HouseholdAccountBook\Exception\InvalidInputException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCA\HouseholdAccountBook\Service\ExpenseInput;
 use OCA\HouseholdAccountBook\Service\ExpenseService;
 use OCA\HouseholdAccountBook\Service\ExpenseShareInput;
@@ -61,12 +61,12 @@ class ImportWriter {
 		try {
 			$import();
 		} catch (InvalidInputException $exception) {
-			throw new InvalidImportException($this->l10n->t('The entry "%1$s" could not be imported: %2$s', [$title, $exception->getMessage()]));
+			throw new InvalidTransferException($this->l10n->t('The entry "%1$s" could not be imported: %2$s', [$title, $exception->getMessage()]));
 		}
 	}
 
 	private function memberId(string $memberKey): int {
-		return $this->memberIds[$memberKey] ?? throw new InvalidImportException($this->l10n->t('The file refers to a member that it does not contain.'));
+		return $this->memberIds[$memberKey] ?? throw new InvalidTransferException($this->l10n->t('The file refers to a member that it does not contain.'));
 	}
 
 	private function optionalMemberId(?string $memberKey): ?int {
@@ -77,6 +77,6 @@ class ImportWriter {
 		if ($categoryKey === null) {
 			return null;
 		}
-		return $this->categoryIds[$categoryKey] ?? throw new InvalidImportException($this->l10n->t('The file refers to a category that it does not contain.'));
+		return $this->categoryIds[$categoryKey] ?? throw new InvalidTransferException($this->l10n->t('The file refers to a category that it does not contain.'));
 	}
 }

@@ -6,7 +6,7 @@ namespace OCA\HouseholdAccountBook\Tests\Unit\Service\Transfer;
 
 use OCA\HouseholdAccountBook\Db\MemberMapper;
 use OCA\HouseholdAccountBook\Exception\AccessDeniedException;
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCA\HouseholdAccountBook\Service\ProjectAccess;
 use OCA\HouseholdAccountBook\Service\Transfer\CospendCsvParser;
 use OCA\HouseholdAccountBook\Service\Transfer\ExportFileParser;
@@ -57,16 +57,16 @@ class ImportServiceTest extends TestCase {
 
 	public function testAddsNothingWhenAnEntryIsRejected(): void {
 		$this->exportFileParser->method('parse')->willReturn(new ImportData([], [], [], []));
-		$this->writer->method('write')->willThrowException(new InvalidImportException('rejected'));
+		$this->writer->method('write')->willThrowException(new InvalidTransferException('rejected'));
 		$this->db->expects($this->once())->method('rollBack');
 		$this->db->expects($this->never())->method('commit');
-		$this->expectException(InvalidImportException::class);
+		$this->expectException(InvalidTransferException::class);
 
 		$this->service->import(self::PROJECT_ID, 'alice', 'household_account_book', '{}');
 	}
 
 	public function testRejectsUnknownFormats(): void {
-		$this->expectException(InvalidImportException::class);
+		$this->expectException(InvalidTransferException::class);
 		$this->expectExceptionMessage('Unknown import format: excel');
 
 		$this->service->import(self::PROJECT_ID, 'alice', 'excel', '');

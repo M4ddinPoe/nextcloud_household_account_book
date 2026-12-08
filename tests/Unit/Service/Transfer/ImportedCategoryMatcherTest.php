@@ -6,7 +6,7 @@ namespace OCA\HouseholdAccountBook\Tests\Unit\Service\Transfer;
 
 use OCA\HouseholdAccountBook\Db\Category;
 use OCA\HouseholdAccountBook\Db\CategoryMapper;
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCA\HouseholdAccountBook\Service\CategoryService;
 use OCA\HouseholdAccountBook\Service\Transfer\ImportedCategory;
 use OCA\HouseholdAccountBook\Service\Transfer\ImportedCategoryMatcher;
@@ -49,7 +49,7 @@ class ImportedCategoryMatcherTest extends TestCase {
 	}
 
 	public function testRejectsCategoriesThatAreTheirOwnParent(): void {
-		$this->expectException(InvalidImportException::class);
+		$this->expectException(InvalidTransferException::class);
 
 		$this->matcher->match(TestMembers::PROJECT_ID, 'alice', [new ImportedCategory('a', 'b', 'A'), new ImportedCategory('b', 'a', 'B')], new ImportSummary());
 	}

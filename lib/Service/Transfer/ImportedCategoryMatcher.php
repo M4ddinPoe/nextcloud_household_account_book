@@ -6,7 +6,7 @@ namespace OCA\HouseholdAccountBook\Service\Transfer;
 
 use OCA\HouseholdAccountBook\Db\Category;
 use OCA\HouseholdAccountBook\Db\CategoryMapper;
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCA\HouseholdAccountBook\Service\CategoryService;
 use OCP\IL10N;
 
@@ -51,7 +51,7 @@ class ImportedCategoryMatcher {
 			return $this->categoryIds[$importedCategory->key];
 		}
 		if ($depth > count($this->importedByKey)) {
-			throw new InvalidImportException($this->l10n->t('The categories of the file contain a loop.'));
+			throw new InvalidTransferException($this->l10n->t('The categories of the file contain a loop.'));
 		}
 		$parentId = $importedCategory->parentKey === null
 			? null
@@ -67,7 +67,7 @@ class ImportedCategoryMatcher {
 
 	private function importedParentOf(ImportedCategory $importedCategory): ImportedCategory {
 		return $this->importedByKey[(string)$importedCategory->parentKey]
-			?? throw new InvalidImportException($this->l10n->t('The file refers to a category that it does not contain.'));
+			?? throw new InvalidTransferException($this->l10n->t('The file refers to a category that it does not contain.'));
 	}
 
 	private function findSibling(?int $parentId, string $name): ?Category {

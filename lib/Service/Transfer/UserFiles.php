@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OCA\HouseholdAccountBook\Service\Transfer;
 
 use OCA\HouseholdAccountBook\Exception\AccessDeniedException;
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCA\HouseholdAccountBook\Exception\NotFoundException;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -30,10 +30,10 @@ class UserFiles {
 	public function read(string $userId, string $path): string {
 		$file = $this->find($userId, $path);
 		if (!$file instanceof File) {
-			throw new InvalidImportException($this->l10n->t('Please choose a file.'));
+			throw new InvalidTransferException($this->l10n->t('Please choose a file.'));
 		}
 		if ($file->getSize() > self::MAXIMUM_IMPORT_BYTES) {
-			throw new InvalidImportException($this->l10n->t('The file is too large.'));
+			throw new InvalidTransferException($this->l10n->t('The file is too large.'));
 		}
 		try {
 			return $file->getContent();
@@ -50,7 +50,7 @@ class UserFiles {
 	public function saveNew(string $userId, string $folderPath, string $fileName, string $content): string {
 		$folder = $this->find($userId, $folderPath);
 		if (!$folder instanceof Folder) {
-			throw new InvalidImportException($this->l10n->t('Please choose a folder.'));
+			throw new InvalidTransferException($this->l10n->t('Please choose a folder.'));
 		}
 		try {
 			$file = $folder->newFile($folder->getNonExistingName($fileName), $content);

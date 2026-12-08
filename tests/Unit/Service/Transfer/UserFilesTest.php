@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Tests\Unit\Service\Transfer;
 
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCA\HouseholdAccountBook\Exception\NotFoundException;
 use OCA\HouseholdAccountBook\Service\Transfer\UserFiles;
 use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesTranslatingL10n;
@@ -68,7 +68,7 @@ class UserFilesTest extends TestCase {
 		try {
 			$action();
 			$this->fail('The file was not rejected.');
-		} catch (InvalidImportException $exception) {
+		} catch (InvalidTransferException $exception) {
 			$this->assertSame($expectedMessage, $exception->getMessage());
 		}
 	}

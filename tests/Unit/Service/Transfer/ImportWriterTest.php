@@ -9,7 +9,7 @@ use OCA\HouseholdAccountBook\Db\Expense;
 use OCA\HouseholdAccountBook\Db\ExpenseSplitMode;
 use OCA\HouseholdAccountBook\Db\FixedEntryType;
 use OCA\HouseholdAccountBook\Exception\InvalidExpenseException;
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCA\HouseholdAccountBook\Service\ExpenseDetails;
 use OCA\HouseholdAccountBook\Service\ExpenseInput;
 use OCA\HouseholdAccountBook\Service\ExpenseService;
@@ -66,7 +66,7 @@ class ImportWriterTest extends TestCase {
 
 	public function testNamesTheEntryThatIsRejected(): void {
 		$this->expenseService->method('create')->willThrowException(new InvalidExpenseException('The amount must be greater than zero.'));
-		$this->expectException(InvalidImportException::class);
+		$this->expectException(InvalidTransferException::class);
 		$this->expectExceptionMessage('The entry "Pizza" could not be imported: The amount must be greater than zero.');
 
 		$this->writer->write(self::PROJECT_ID, 'alice', new ImportData([], [], [], [
@@ -75,7 +75,7 @@ class ImportWriterTest extends TestCase {
 	}
 
 	public function testRejectsReferencesToMembersMissingInTheFile(): void {
-		$this->expectException(InvalidImportException::class);
+		$this->expectException(InvalidTransferException::class);
 		$this->expectExceptionMessage('The file refers to a member that it does not contain.');
 
 		$this->writer->write(self::PROJECT_ID, 'alice', new ImportData([], [], [new ImportedFixedEntry('Phone', 1999, FixedEntryType::MonthlyExpense, 'm9', null)], []));

@@ -9,7 +9,7 @@ use JsonException;
 use OCA\HouseholdAccountBook\Db\Expense;
 use OCA\HouseholdAccountBook\Db\ExpenseSplitMode;
 use OCA\HouseholdAccountBook\Db\FixedEntryType;
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCP\IL10N;
 
 /**
@@ -24,10 +24,10 @@ class ExportFileParser {
 	public function parse(string $content): ImportData {
 		$file = $this->decode($content);
 		if (($file['format'] ?? null) !== ProjectExporter::FORMAT) {
-			throw new InvalidImportException($this->l10n->t('The file is not an export of a household account book.'));
+			throw new InvalidTransferException($this->l10n->t('The file is not an export of a household account book.'));
 		}
 		if (($file['version'] ?? null) !== ProjectExporter::VERSION) {
-			throw new InvalidImportException($this->l10n->t('The export was created by another version of the app and cannot be imported.'));
+			throw new InvalidTransferException($this->l10n->t('The export was created by another version of the app and cannot be imported.'));
 		}
 		$record = new ImportRecord($file, $this->l10n->t('The export file is damaged.'));
 		return new ImportData(
@@ -47,7 +47,7 @@ class ExportFileParser {
 		} catch (JsonException) {
 			$file = null;
 		}
-		return is_array($file) ? $file : throw new InvalidImportException($this->l10n->t('The file is not an export of a household account book.'));
+		return is_array($file) ? $file : throw new InvalidTransferException($this->l10n->t('The file is not an export of a household account book.'));
 	}
 
 	private function parseFixedEntry(ImportRecord $entry): ImportedFixedEntry {
@@ -65,7 +65,7 @@ class ExportFileParser {
 		return new ImportedExpense($expense->string('title'), $expense->int('amountCents'), $date, (string)$expense->int('payerMemberId'), $expense->idKey('categoryId'), $splitMode, $shares);
 	}
 
-	private function damaged(): InvalidImportException {
-		return new InvalidImportException($this->l10n->t('The export file is damaged.'));
+	private function damaged(): InvalidTransferException {
+		return new InvalidTransferException($this->l10n->t('The export file is damaged.'));
 	}
 }

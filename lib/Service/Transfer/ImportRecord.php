@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Service\Transfer;
 
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 
 /**
  * Typed access to one JSON object of an export file; a missing or wrongly typed value means the file is damaged.
@@ -21,7 +21,7 @@ final class ImportRecord {
 
 	public function string(string $key): string {
 		$value = $this->values[$key] ?? null;
-		return is_string($value) ? $value : throw new InvalidImportException($this->damagedMessage);
+		return is_string($value) ? $value : throw new InvalidTransferException($this->damagedMessage);
 	}
 
 	public function nullableString(string $key): ?string {
@@ -30,7 +30,7 @@ final class ImportRecord {
 
 	public function int(string $key): int {
 		$value = $this->values[$key] ?? null;
-		return is_int($value) ? $value : throw new InvalidImportException($this->damagedMessage);
+		return is_int($value) ? $value : throw new InvalidTransferException($this->damagedMessage);
 	}
 
 	public function nullableInt(string $key): ?int {
@@ -50,10 +50,10 @@ final class ImportRecord {
 	public function records(string $key): array {
 		$value = $this->values[$key] ?? null;
 		if (!is_array($value)) {
-			throw new InvalidImportException($this->damagedMessage);
+			throw new InvalidTransferException($this->damagedMessage);
 		}
 		return array_values(array_map(
-			fn (mixed $item) => is_array($item) ? new self($item, $this->damagedMessage) : throw new InvalidImportException($this->damagedMessage),
+			fn (mixed $item) => is_array($item) ? new self($item, $this->damagedMessage) : throw new InvalidTransferException($this->damagedMessage),
 			$value,
 		));
 	}

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OCA\HouseholdAccountBook\Tests\Unit\Service\Transfer;
 
 use OCA\HouseholdAccountBook\Db\ExpenseSplitMode;
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCA\HouseholdAccountBook\Service\Transfer\CospendBillConverter;
 use OCA\HouseholdAccountBook\Service\Transfer\CospendCsvParser;
 use OCA\HouseholdAccountBook\Service\Transfer\ImportedCategory;
@@ -74,7 +74,7 @@ class CospendCsvParserTest extends TestCase {
 	}
 
 	public function testRejectsFilesWithoutBills(): void {
-		$this->expectException(InvalidImportException::class);
+		$this->expectException(InvalidTransferException::class);
 		$this->expectExceptionMessage('The file is not a Cospend CSV export.');
 
 		$this->parser->parse("name,weight,active,color\n\"Alice\",1,1,\"#ff0000\"\n");

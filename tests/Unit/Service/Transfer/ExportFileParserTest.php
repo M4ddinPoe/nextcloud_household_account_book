@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Tests\Unit\Service\Transfer;
 
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCA\HouseholdAccountBook\Service\Transfer\ExportFileParser;
 use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesTranslatingL10n;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -15,7 +15,7 @@ class ExportFileParserTest extends TestCase {
 
 	#[DataProvider('provideRejectedFiles')]
 	public function testRejectsFilesThatAreNoValidExport(string $content, string $expectedMessage): void {
-		$this->expectException(InvalidImportException::class);
+		$this->expectException(InvalidTransferException::class);
 		$this->expectExceptionMessage($expectedMessage);
 
 		(new ExportFileParser($this->createTranslatingL10n()))->parse($content);

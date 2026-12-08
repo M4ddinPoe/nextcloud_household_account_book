@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Service\Transfer;
 
-use OCA\HouseholdAccountBook\Exception\InvalidImportException;
+use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
 use OCA\HouseholdAccountBook\Service\ProjectAccess;
 use OCP\IDBConnection;
 use OCP\IL10N;
@@ -52,7 +52,7 @@ class ImportService {
 		return match (ImportFormat::tryFrom($format)) {
 			ImportFormat::HouseholdAccountBook => $this->exportFileParser->parse($content),
 			ImportFormat::Cospend => $this->cospendCsvParser->parse($content),
-			null => throw new InvalidImportException($this->l10n->t('Unknown import format: %s', [$format])),
+			null => throw new InvalidTransferException($this->l10n->t('Unknown import format: %s', [$format])),
 		};
 	}
 }
