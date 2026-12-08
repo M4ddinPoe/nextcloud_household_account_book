@@ -16,5 +16,6 @@
 	</extraFiles>
 	<stubs>
 		<file name="tests/stubs/OcsBaseResponse.php"/>
+		<file name="tests/stubs/HooksEmitter.php"/>
 	</stubs>
 </psalm>

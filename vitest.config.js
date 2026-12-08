@@ -13,7 +13,7 @@ export default defineConfig({
 		setupFiles: ['vitest.setup.js'],
 		server: {
 			deps: {
-				inline: [/@nextcloud\/vue/],
+				inline: [/@nextcloud\/vue/, /@nextcloud\/dialogs/],
 			},
 		},
 	},

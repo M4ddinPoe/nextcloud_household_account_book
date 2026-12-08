@@ -5,6 +5,10 @@
 		<ProjectTitleSettings :project="project" :isAdmin="isAdmin" />
 		<MemberSettings :project="project" :isAdmin="isAdmin" />
 		<CategorySettings :projectId="project.id" :isAdmin="isAdmin" />
+		<template v-if="isAdmin">
+			<ExportSettings :key="`export-${project.id}`" :projectId="project.id" />
+			<ImportSettings :key="`import-${project.id}`" :projectId="project.id" />
+		</template>
 	</div>
 </template>
 
@@ -14,6 +18,8 @@ import { t } from '@nextcloud/l10n'
 import { computed } from 'vue'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import CategorySettings from '../components/setup/CategorySettings.vue'
+import ExportSettings from '../components/setup/ExportSettings.vue'
+import ImportSettings from '../components/setup/ImportSettings.vue'
 import MemberSettings from '../components/setup/MemberSettings.vue'
 import ProjectTitleSettings from '../components/setup/ProjectTitleSettings.vue'
 import { APP_ID } from '../appId.js'

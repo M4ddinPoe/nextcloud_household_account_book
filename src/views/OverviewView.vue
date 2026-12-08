@@ -1,6 +1,6 @@
 <template>
 	<div v-if="project" class="overview">
-		<h2>{{ t(APP_ID, 'Overview') }}: {{ project.title }}</h2>
+		<h2>{{ t(APP_ID, 'Fixed costs') }}: {{ project.title }}</h2>
 		<NcNoteCard v-if="hasLoadError" type="error" :text="t(APP_ID, 'The entries could not be loaded.')" />
 		<EntrySection
 			v-for="section in sections"

@@ -55,6 +55,7 @@ import { basisPointsToInputText, SPLIT_PERCENTAGE } from '../../models/expenseSh
 import { EXPENSE_COLUMN_COUNT } from '../../models/expenseTable.js'
 import { formatCents } from '../../models/money.js'
 import { canEditEntry } from '../../models/permissions.js'
+import { confirmAction } from '../../services/confirmation.js'
 
 const props = defineProps({
 	expense: { type: Object, required: true },
@@ -78,8 +79,14 @@ const participants = computed(() => props.expense.shares
 /**
  * Deletes the expense with its shares after confirmation; there is no undo.
  */
-function confirmRemoval() {
-	if (window.confirm(t(APP_ID, 'Delete the expense {title}? It cannot be restored.', { title: props.expense.title }))) {
+async function confirmRemoval() {
+	const isConfirmed = await confirmAction({
+		title: t(APP_ID, 'Delete expense'),
+		text: t(APP_ID, 'Delete the expense {title}? It cannot be restored.', { title: props.expense.title }),
+		confirmLabel: t(APP_ID, 'Delete'),
+		severity: 'error',
+	})
+	if (isConfirmed) {
 		props.removeExpense(props.expense.id)
 	}
 }

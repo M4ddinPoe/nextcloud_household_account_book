@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CategoryNameForm from '../components/setup/CategoryNameForm.vue'
 import SetupView from './SetupView.vue'
 import { createCategory, deleteCategory, fetchCategories, moveCategory } from '../services/categoryApi.js'
+import { confirmAction } from '../services/confirmation.js'
 import { fetchFixedEntries } from '../services/fixedEntryApi.js'
 import { fetchProjects } from '../services/projectApi.js'
 import { removeMember } from '../services/projectSettingsApi.js'
@@ -12,6 +13,7 @@ vi.mock('../services/projectApi.js')
 vi.mock('../services/projectSettingsApi.js')
 vi.mock('../services/categoryApi.js')
 vi.mock('../services/fixedEntryApi.js')
+vi.mock('../services/confirmation.js')
 
 const currentUser = vi.hoisted(() => ({ uid: 'alice', displayName: 'Alice' }))
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => currentUser }))
@@ -128,19 +130,19 @@ describe('SetupView', () => {
 	})
 
 	it('deletes a category with its subcategories after confirmation', async () => {
-		vi.spyOn(window, 'confirm').mockReturnValue(true)
+		confirmAction.mockResolvedValue(true)
 		deleteCategory.mockResolvedValue([1, 2])
 		await mountAs('alice')
 
 		await button(wrapper.find('.category-node'), 'Delete').trigger('click')
 		await flushPromises()
 
-		expect(window.confirm).toHaveBeenCalledWith('Delete the category Transport and its subcategory? Their entries will be kept without a category.')
+		expect(confirmAction).toHaveBeenCalledWith(expect.objectContaining({ text: 'Delete the category Transport and its subcategory? Their entries will be kept without a category.' }))
 		expect(wrapper.text()).not.toContain('Transport')
 	})
 
 	it('removes a member after confirmation and reloads the fixed entries', async () => {
-		vi.spyOn(window, 'confirm').mockReturnValue(true)
+		confirmAction.mockResolvedValue(true)
 		removeMember.mockResolvedValue()
 		await mountAs('alice')
 
