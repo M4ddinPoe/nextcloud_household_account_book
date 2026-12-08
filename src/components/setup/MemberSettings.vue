@@ -19,6 +19,7 @@ import AddUserMember from '../AddUserMember.vue'
 import MemberList from '../MemberList.vue'
 import { APP_ID } from '../../appId.js'
 import { fromProjectMember } from '../../models/members.js'
+import { confirmAction } from '../../services/confirmation.js'
 import { useFixedEntryStore } from '../../store/fixedEntries.js'
 import { useProjectSettingsStore } from '../../store/projectSettings.js'
 
@@ -49,7 +50,8 @@ async function addMember(memberRequest) {
 async function removeMember(memberKey) {
 	const member = props.project.members.find((candidate) => fromProjectMember(candidate).key === memberKey)
 	const question = t(APP_ID, 'Remove {name}? Their fixed entries will be kept as shared entries.', { name: member.displayName })
-	if (!window.confirm(question)) {
+	const isConfirmed = await confirmAction({ title: t(APP_ID, 'Remove member'), text: question, confirmLabel: t(APP_ID, 'Remove'), severity: 'warning' })
+	if (!isConfirmed) {
 		return
 	}
 	await runShowingErrors(async () => {

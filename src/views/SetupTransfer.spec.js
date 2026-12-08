@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import SetupView from './SetupView.vue'
 import { downloadTextFile } from '../services/browserDownload.js'
 import { fetchCategories } from '../services/categoryApi.js'
+import { confirmAction } from '../services/confirmation.js'
 import { fetchExpenses } from '../services/expenseApi.js'
 import { fetchFixedEntries } from '../services/fixedEntryApi.js'
 import { pickNextcloudFile, pickNextcloudFolder } from '../services/nextcloudFilePicker.js'
@@ -18,6 +19,7 @@ vi.mock('../services/expenseApi.js')
 vi.mock('../services/transferApi.js')
 vi.mock('../services/nextcloudFilePicker.js')
 vi.mock('../services/browserDownload.js')
+vi.mock('../services/confirmation.js')
 
 const currentUser = vi.hoisted(() => ({ uid: 'alice', displayName: 'Alice' }))
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => currentUser }))
@@ -47,7 +49,7 @@ describe('SetupView import and export', () => {
 		fetchCategories.mockResolvedValue([])
 		fetchFixedEntries.mockResolvedValue([])
 		fetchExpenses.mockResolvedValue([])
-		vi.spyOn(window, 'confirm').mockReturnValue(true)
+		confirmAction.mockResolvedValue(true)
 		wrapper = (await mountWithApp(SetupView, { path: '/projects/5/setup', props: { projectId: 5 } })).wrapper
 	})
 
@@ -105,7 +107,7 @@ describe('SetupView import and export', () => {
 	})
 
 	it('imports nothing when the import is not confirmed', async () => {
-		window.confirm.mockReturnValue(false)
+		confirmAction.mockResolvedValue(false)
 		pickNextcloudFile.mockResolvedValue('/family.json')
 
 		await button(wrapper, 'Choose file in Nextcloud').trigger('click')

@@ -1,11 +1,13 @@
 import { flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { confirmAction } from '../services/confirmation.js'
 import { deleteExpense } from '../services/expenseApi.js'
 import { iconButton, mountVariableCosts, project, rowWith } from '../test/variableCosts.js'
 
 vi.mock('../services/projectApi.js')
 vi.mock('../services/expenseApi.js')
 vi.mock('../services/categoryApi.js')
+vi.mock('../services/confirmation.js')
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'bob', displayName: 'Bob' }) }))
 
 describe('VariableCostsView', () => {
@@ -52,20 +54,20 @@ describe('VariableCostsView', () => {
 
 	it('lets members delete only the expenses they paid, after confirmation', async () => {
 		deleteExpense.mockResolvedValue()
-		const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+		confirmAction.mockResolvedValue(true)
 		expect(iconButton(rowWith(wrapper, 'Groceries'), 'Delete').exists()).toBe(false)
 		await iconButton(wrapper, 'Previous period').trigger('click')
 
 		await iconButton(rowWith(wrapper, 'Cinema'), 'Delete').trigger('click')
 		await flushPromises()
 
-		expect(confirm).toHaveBeenCalledWith('Delete the expense Cinema? It cannot be restored.')
+		expect(confirmAction).toHaveBeenCalledWith(expect.objectContaining({ text: 'Delete the expense Cinema? It cannot be restored.', severity: 'error' }))
 		expect(deleteExpense).toHaveBeenCalledWith(5, 1)
 		expect(wrapper.text()).not.toContain('Cinema')
 	})
 
 	it('keeps the expense when the deletion is not confirmed', async () => {
-		vi.spyOn(window, 'confirm').mockReturnValue(false)
+		confirmAction.mockResolvedValue(false)
 		await iconButton(wrapper, 'Previous period').trigger('click')
 
 		await iconButton(rowWith(wrapper, 'Cinema'), 'Delete').trigger('click')

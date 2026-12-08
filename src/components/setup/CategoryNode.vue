@@ -58,6 +58,7 @@ import IconButton from '../IconButton.vue'
 import CategoryNameForm from './CategoryNameForm.vue'
 import { APP_ID } from '../../appId.js'
 import { countDescendants } from '../../models/categoryTree.js'
+import { confirmAction } from '../../services/confirmation.js'
 import { useCategoryStore } from '../../store/categories.js'
 import { useFixedEntryStore } from '../../store/fixedEntries.js'
 
@@ -109,7 +110,8 @@ async function move(direction) {
  * Deletes the category with all subcategories after confirmation; their entries lose the category.
  */
 async function remove() {
-	if (!window.confirm(deleteQuestion())) {
+	const isConfirmed = await confirmAction({ title: t(APP_ID, 'Delete category'), text: deleteQuestion(), confirmLabel: t(APP_ID, 'Delete'), severity: 'error' })
+	if (!isConfirmed) {
 		return
 	}
 	try {
