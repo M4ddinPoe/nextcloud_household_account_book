@@ -47,6 +47,12 @@ class CategoryApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/api/projects/{projectId}/categories/{categoryId}/move')]
+	public function move(int $projectId, int $categoryId, string $direction = ''): JSONResponse {
+		return $this->respond(fn () => $this->categoryService->move($projectId, $this->currentUserId(), $categoryId, $direction));
+	}
+
+	#[NoAdminRequired]
 	#[FrontpageRoute(verb: 'DELETE', url: '/api/projects/{projectId}/categories/{categoryId}')]
 	public function destroy(int $projectId, int $categoryId): JSONResponse {
 		return $this->respond(fn () => ['deletedIds' => $this->categoryService->delete($projectId, $this->currentUserId(), $categoryId)]);

@@ -40,7 +40,7 @@ class CategoryOcsController extends OCSController {
 	 * @return DataResponse<Http::STATUS_OK, list<HouseholdAccountBookCategory>, array{}>
 	 * @throws OCSNotFoundException Household account book not found or current user is no member
 	 *
-	 * 200: Categories returned; subcategories reference their parent via parentId
+	 * 200: Categories returned in their order; subcategories reference their parent via parentId
 	 */
 	#[NoAdminRequired]
 	#[ApiRoute(verb: 'GET', url: '/api/v1/projects/{projectId}/categories')]
@@ -87,6 +87,28 @@ class CategoryOcsController extends OCSController {
 	public function update(int $projectId, int $categoryId, string $name = ''): DataResponse {
 		$category = $this->run(fn () => $this->categoryService->rename($projectId, $this->currentUserId(), $categoryId, $name));
 		return new DataResponse($category->jsonSerialize());
+	}
+
+	/**
+	 * Move a category one position up or down among its siblings (admin only)
+	 *
+	 * At the first or last position the order stays as it is.
+	 *
+	 * @param int $projectId ID of the household account book
+	 * @param int $categoryId ID of the category
+	 * @param string $direction "up" or "down"
+	 * @return DataResponse<Http::STATUS_OK, list<HouseholdAccountBookCategory>, array{}>
+	 * @throws OCSBadRequestException Direction is invalid
+	 * @throws OCSForbiddenException Current user is not the admin
+	 * @throws OCSNotFoundException Household account book or category not found
+	 *
+	 * 200: All categories of the household account book in their new order
+	 */
+	#[NoAdminRequired]
+	#[ApiRoute(verb: 'POST', url: '/api/v1/projects/{projectId}/categories/{categoryId}/move')]
+	public function move(int $projectId, int $categoryId, string $direction = ''): DataResponse {
+		$categories = $this->run(fn () => $this->categoryService->move($projectId, $this->currentUserId(), $categoryId, $direction));
+		return new DataResponse(array_map(static fn (Category $category): array => $category->jsonSerialize(), $categories));
 	}
 
 	/**

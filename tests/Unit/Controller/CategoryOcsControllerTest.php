@@ -54,6 +54,24 @@ class CategoryOcsControllerTest extends TestCase {
 		$this->controller->create(5, '', null);
 	}
 
+	public function testMoveReturnsAllCategoriesInTheirNewOrder(): void {
+		$category = Category::create(5, null, 'Leben', 1);
+		$category->setId(4);
+		$this->categoryService->expects($this->once())->method('move')->with(5, 'alice', 4, 'down')->willReturn([$category]);
+
+		$response = $this->controller->move(5, 4, 'down');
+
+		$this->assertSame([['id' => 4, 'parentId' => null, 'name' => 'Leben', 'sortOrder' => 1]], $response->getData());
+	}
+
+	public function testMoveThrowsBadRequestForUnknownDirection(): void {
+		$this->categoryService->method('move')->willThrowException(new InvalidCategoryException('Unknown direction: left'));
+
+		$this->expectException(OCSBadRequestException::class);
+
+		$this->controller->move(5, 4, 'left');
+	}
+
 	public function testDestroyReturnsAllDeletedIds(): void {
 		$this->categoryService->method('delete')->with(5, 'alice', 1)->willReturn([1, 2, 3]);
 

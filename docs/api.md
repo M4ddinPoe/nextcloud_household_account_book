@@ -103,6 +103,7 @@ Alle Pfade relativ zur Basis-URL.
 | `POST`   | `/projects/{projectId}/categories`              | Kategorie anlegen (Admin)                     |
 | `PUT`    | `/projects/{projectId}/categories/{categoryId}` | Kategorie umbenennen (Admin)                  |
 | `DELETE` | `/projects/{projectId}/categories/{categoryId}` | Kategorie samt Unterkategorien löschen (Admin)|
+| `POST`   | `/projects/{projectId}/categories/{categoryId}/move` | Kategorie eine Position hoch/runter (Admin) |
 | `GET`    | `/projects/{projectId}/fixed-entries`           | Fixe Einnahmen und Ausgaben                   |
 | `POST`   | `/projects/{projectId}/fixed-entries`           | Fixen Eintrag anlegen                         |
 | `PUT`    | `/projects/{projectId}/fixed-entries/{entryId}` | Fixen Eintrag ändern                          |
@@ -118,6 +119,9 @@ Parameter und Antwortfelder beschreibt `openapi.json` im Detail. Wichtig für Cl
 - **Datum** einer Ausgabe im Format `YYYY-MM-DD`.
 - **Aufteilung** einer Ausgabe: `splitMode` ist `equal` oder `percentage`. Bei `percentage` trägt jeder Eintrag in
   `shares` `basisPoints` (10000 = 100 %), die zusammen 10000 ergeben müssen.
+- **Reihenfolge** der Kategorien: `GET …/categories` liefert sie sortiert. `sortOrder` gibt die Position unter den
+  Geschwistern an (gleiche `parentId`). `…/move` mit `{"direction": "up"}` oder `"down"` verschiebt eine Kategorie
+  innerhalb ihrer Ebene und gibt alle Kategorien in neuer Reihenfolge zurück.
 - **Typ** eines fixen Eintrags: `income`, `monthly_expense`, `quarterly_expense` oder `yearly_expense`.
   `memberId: null` bedeutet gemeinsamer Eintrag.
 - **Mitglieder** sind Nextcloud-Nutzer (`{"type": "user", "userId": "bob"}`) oder eigene Mitglieder ohne Konto
