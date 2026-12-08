@@ -25,7 +25,8 @@
                 "required": [
                     "id",
                     "parentId",
-                    "name"
+                    "name",
+                    "sortOrder"
                 ],
                 "properties": {
                     "id": {
@@ -39,6 +40,10 @@
                     },
                     "name": {
                         "type": "string"
+                    },
+                    "sortOrder": {
+                        "type": "integer",
+                        "format": "int64"
                     }
                 }
             },

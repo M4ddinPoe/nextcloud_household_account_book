@@ -27,7 +27,17 @@ class CategoryMapper extends QBMapper {
 		$query->select('*')
 			->from(self::TABLE_NAME)
 			->where($query->expr()->eq('project_id', $query->createNamedParameter($projectId, IQueryBuilder::PARAM_INT)))
-			->orderBy('id');
+			->orderBy('sort_order')
+			->addOrderBy('id');
+		return $this->findEntities($query);
+	}
+
+	/**
+	 * @return list<Category> the categories of all projects, for migrations
+	 */
+	public function findAllOfAllProjects(): array {
+		$query = $this->db->getQueryBuilder();
+		$query->select('*')->from(self::TABLE_NAME);
 		return $this->findEntities($query);
 	}
 

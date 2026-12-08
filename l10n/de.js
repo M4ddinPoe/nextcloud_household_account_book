@@ -139,6 +139,7 @@ OC.L10N.register(
 		"Total: {percent} %": "Summe: {percent} %",
 		"Transport": "Transport",
 		"Unknown entry type: %s": "Unbekannte Eintragsart: %s",
+		"Unknown direction: %s": "Unbekannte Richtung: %s",
 		"Unknown split mode: %s": "Unbekannte Aufteilung: %s",
 		"Unknown user: %s": "Unbekannter Benutzer: %s",
 		"Variable costs": "Variable Kosten",

@@ -24,6 +24,7 @@ namespace OCA\HouseholdAccountBook;
  *     id: int,
  *     parentId: ?int,
  *     name: string,
+ *     sortOrder: int,
  * }
  *
  * @psalm-type HouseholdAccountBookFixedEntry = array{

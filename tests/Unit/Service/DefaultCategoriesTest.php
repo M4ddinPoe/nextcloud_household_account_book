@@ -17,6 +17,8 @@ use PHPUnit\Framework\TestCase;
 class DefaultCategoriesTest extends TestCase {
 	/** @var list<array{int, ?int, string, int}> */
 	private array $created = [];
+	/** @var array<string, int> */
+	private array $sortOrders = [];
 
 	public function testCreatesTheGermanTreeForGermanCreators(): void {
 		$this->createDefaultsInLanguage('de');
@@ -53,6 +55,16 @@ class DefaultCategoriesTest extends TestCase {
 
 		$this->assertSame(['Life', 'Housing', 'Insurances', 'Transport', 'Car'], array_slice(array_column($this->created, 2), 0, 5));
 		$this->assertSame('Miscellaneous', end($this->created)[2]);
+	}
+
+	public function testKeepsTheListedOrderOnEveryLevel(): void {
+		$this->createDefaultsInLanguage('en');
+
+		$this->assertSame(0, $this->sortOrders['Life']);
+		$this->assertSame(1, $this->sortOrders['Transport']);
+		$this->assertSame(8, $this->sortOrders['Miscellaneous']);
+		$this->assertSame(0, $this->sortOrders['Housing']);
+		$this->assertSame(1, $this->sortOrders['Insurances']);
 	}
 
 	public function testUsesTheServerLanguageWhenTheCreatorNoLongerExists(): void {
@@ -92,6 +104,7 @@ class DefaultCategoriesTest extends TestCase {
 		$categoryMapper->method('insert')->willReturnCallback(function (Category $category) {
 			$category->setId(count($this->created) + 1);
 			$this->created[] = [$category->getId(), $category->getParentId(), $category->getName(), $category->getProjectId()];
+			$this->sortOrders[$category->getName()] = $category->getSortOrder();
 			return $category;
 		});
 		return $categoryMapper;

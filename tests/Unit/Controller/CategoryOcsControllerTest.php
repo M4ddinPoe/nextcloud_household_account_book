@@ -33,7 +33,7 @@ class CategoryOcsControllerTest extends TestCase {
 
 		$response = $this->controller->index(5);
 
-		$this->assertSame([['id' => 9, 'parentId' => 2, 'name' => 'Werkstatt']], $response->getData());
+		$this->assertSame([['id' => 9, 'parentId' => 2, 'name' => 'Werkstatt', 'sortOrder' => 0]], $response->getData());
 	}
 
 	public function testCreatePassesParentAndNameAndReturnsCreated(): void {
