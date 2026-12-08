@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\HouseholdAccountBook\Db;
 
 use JsonSerializable;
+use OCA\HouseholdAccountBook\ResponseDefinitions;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
@@ -24,6 +25,8 @@ use OCP\DB\Types;
  * @method void setAmountCents(int $amountCents)
  * @method int|null getCategoryId()
  * @method void setCategoryId(?int $categoryId)
+ *
+ * @psalm-import-type HouseholdAccountBookFixedEntry from ResponseDefinitions
  */
 class FixedEntry extends Entity implements JsonSerializable {
 	protected int $projectId = 0;
@@ -43,7 +46,7 @@ class FixedEntry extends Entity implements JsonSerializable {
 	}
 
 	/**
-	 * @return array{id: int, memberId: int|null, type: string, title: string, amountCents: int, categoryId: int|null}
+	 * @return HouseholdAccountBookFixedEntry
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {

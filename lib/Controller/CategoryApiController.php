@@ -17,9 +17,6 @@ use OCP\IUserSession;
 class CategoryApiController extends Controller {
 	use RespondsWithJson;
 
-	private const CATEGORIES_URL = '/api/projects/{projectId}/categories';
-	private const CATEGORY_URL = '/api/projects/{projectId}/categories/{categoryId}';
-
 	public function __construct(
 		IRequest $request,
 		private CategoryService $categoryService,
@@ -29,13 +26,13 @@ class CategoryApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'GET', url: self::CATEGORIES_URL)]
+	#[FrontpageRoute(verb: 'GET', url: '/api/projects/{projectId}/categories')]
 	public function index(int $projectId): JSONResponse {
 		return $this->respond(fn () => $this->categoryService->findAll($projectId, $this->currentUserId()));
 	}
 
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'POST', url: self::CATEGORIES_URL)]
+	#[FrontpageRoute(verb: 'POST', url: '/api/projects/{projectId}/categories')]
 	public function create(int $projectId, string $name = '', ?int $parentId = null): JSONResponse {
 		return $this->respond(
 			fn () => $this->categoryService->create($projectId, $this->currentUserId(), $parentId, $name),
@@ -44,13 +41,13 @@ class CategoryApiController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'PUT', url: self::CATEGORY_URL)]
+	#[FrontpageRoute(verb: 'PUT', url: '/api/projects/{projectId}/categories/{categoryId}')]
 	public function update(int $projectId, int $categoryId, string $name = ''): JSONResponse {
 		return $this->respond(fn () => $this->categoryService->rename($projectId, $this->currentUserId(), $categoryId, $name));
 	}
 
 	#[NoAdminRequired]
-	#[FrontpageRoute(verb: 'DELETE', url: self::CATEGORY_URL)]
+	#[FrontpageRoute(verb: 'DELETE', url: '/api/projects/{projectId}/categories/{categoryId}')]
 	public function destroy(int $projectId, int $categoryId): JSONResponse {
 		return $this->respond(fn () => ['deletedIds' => $this->categoryService->delete($projectId, $this->currentUserId(), $categoryId)]);
 	}

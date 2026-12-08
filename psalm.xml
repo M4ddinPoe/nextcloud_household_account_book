@@ -14,4 +14,7 @@
 	<extraFiles>
 		<directory name="vendor/nextcloud/ocp"/>
 	</extraFiles>
+	<stubs>
+		<file name="tests/stubs/OcsBaseResponse.php"/>
+	</stubs>
 </psalm>

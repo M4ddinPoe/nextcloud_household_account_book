@@ -78,6 +78,11 @@ Regeln für die Schichten:
 - **Services** kapseln Fachlogik und kennen nur Mapper und Entities. Abhängigkeiten per Konstruktor-Injection.
 - **Mapper** sind die einzige Stelle mit SQL (`IQueryBuilder`).
 - **Zugriff** auf ein Haushaltsbuch prüft der Service über `ProjectAccess`: lesen dürfen alle Mitglieder, bearbeiten Admins alles und andere Mitglieder nur eigene Einträge.
+- **REST-API für Clients** (Android-App): OCS-Controller (`*OcsController`, `#[ApiRoute]`) unter `/api/v1/…`,
+  getrennt von den Web-Controllern (`*ApiController`, `#[FrontpageRoute]`). Anmeldung nur über Nextcloud
+  (App-Passwort, Login Flow v2, Single Sign-On), kein eigenes Token. Rückgaben als Arrays mit den Psalm-Typen aus
+  `ResponseDefinitions`; `openapi.json` daraus mit `composer run openapi` erzeugen. Routen-URLs als String-Literal,
+  weil openapi-extractor keine Konstanten auflöst. Doku: `docs/api.md`.
 - Nur öffentliche Nextcloud-API (`OCP\…`) verwenden, nie interne Klassen (`OC\…`).
 - **Keine Foreign Keys.** Wer Haushaltsbücher, Mitglieder oder Kategorien löscht, räumt abhängige Daten (`hab_members`,
   `hab_fixed_entries`, `hab_categories`) im Service in derselben Transaktion mit auf. Verweise eines Eintrags auf ein
@@ -115,7 +120,7 @@ Regeln für die Schichten:
 1. `composer install` und `npm ci`
 2. PHP-Syntax-Check (`php -l`) und `composer run cs:check` (PHP-CS-Fixer, Dry-Run)
 3. `composer run psalm`
-4. `composer run phpmd` (Methodenlänge, Komplexität)
+4. `composer run phpmd` (Methodenlänge, Komplexität) und Abgleich von `openapi.json` mit den OCS-Controllern
 5. `composer run test:unit` (PHPUnit inkl. `CodeSizeTest`)
 6. `npm run lint` (ESLint + Stylelint)
 7. `npm run l10n:check` (Übersetzungen vollständig und aktuell)
@@ -136,6 +141,7 @@ Bekannte Abweichungen wegen lokal PHP 8.6 (neuer als von den Werkzeugen unterst�
 ./verify.sh                 # alles bauen, prüfen, testen
 ./package.sh                # Nextcloud-Paket nach build/<app-id>-<version>.tar.gz bauen
 composer run cs:fix         # PHP-Code-Style automatisch korrigieren
+composer run openapi        # openapi.json aus den OCS-Controllern erzeugen
 npm run lint:fix            # ESLint-Fehler automatisch korrigieren
 npm run dev                 # Frontend im Watch-Modus bauen
 npm run l10n:build          # Übersetzungsdateien aus l10n/de.json erzeugen

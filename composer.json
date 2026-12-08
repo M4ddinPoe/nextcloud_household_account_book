@@ -15,6 +15,7 @@
 		"doctrine/dbal": "^4.0",
 		"nextcloud/coding-standard": "^1.5",
 		"nextcloud/ocp": "^34.0",
+		"nextcloud/openapi-extractor": "^1.9",
 		"phpmd/phpmd": "^2.15",
 		"phpunit/phpunit": "^11.5",
 		"vimeo/psalm": "^6.0"
@@ -34,6 +35,7 @@
 	"scripts": {
 		"cs:check": "php-cs-fixer fix --dry-run --diff",
 		"cs:fix": "php-cs-fixer fix",
+		"openapi": "generate-spec",
 		"psalm": "psalm --no-cache --threads=1",
 		"phpmd": "@php -d \"error_reporting=E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED & ~E_NOTICE & ~E_USER_NOTICE\" vendor/bin/phpmd lib text phpmd.xml",
 		"test:unit": "phpunit --configuration phpunit.xml"

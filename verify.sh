@@ -70,6 +70,20 @@ check_php_syntax() {
 	echo "    ok"
 }
 
+check_openapi_spec() {
+	print_step "OpenAPI-Beschreibung prüfen (openapi-extractor)"
+	local generated_spec
+	generated_spec="$(mktemp)"
+	vendor/bin/generate-spec . "$generated_spec"
+	if ! cmp -s "$generated_spec" openapi.json; then
+		rm -f "$generated_spec"
+		echo "${COLOR_ERROR}openapi.json ist veraltet. Mit 'composer run openapi' neu erzeugen.${COLOR_RESET}"
+		return 1
+	fi
+	rm -f "$generated_spec"
+	echo "    ok"
+}
+
 run_php_checks() {
 	check_php_syntax
 	print_step "PHP-Code-Style prüfen (PHP-CS-Fixer)"
@@ -78,6 +92,7 @@ run_php_checks() {
 	composer run psalm
 	print_step "Methodenlänge und Komplexität (PHPMD)"
 	composer run phpmd
+	check_openapi_spec
 }
 
 run_frontend_checks() {

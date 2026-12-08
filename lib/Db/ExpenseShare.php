@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\HouseholdAccountBook\Db;
 
 use JsonSerializable;
+use OCA\HouseholdAccountBook\ResponseDefinitions;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
@@ -20,6 +21,8 @@ use OCP\DB\Types;
  * @method void setMemberId(int $memberId)
  * @method int|null getBasisPoints()
  * @method void setBasisPoints(?int $basisPoints)
+ *
+ * @psalm-import-type HouseholdAccountBookExpenseShare from ResponseDefinitions
  */
 class ExpenseShare extends Entity implements JsonSerializable {
 	protected int $projectId = 0;
@@ -44,7 +47,7 @@ class ExpenseShare extends Entity implements JsonSerializable {
 	}
 
 	/**
-	 * @return array{memberId: int, basisPoints: int|null}
+	 * @return HouseholdAccountBookExpenseShare
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
