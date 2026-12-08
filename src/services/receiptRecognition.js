@@ -16,10 +16,18 @@ function wait(milliseconds) {
 }
 
 /**
+ * @param {{date: string|null, amountCents: number|null}} fields values read by the server
+ * @return {object|null} the values, null if neither date nor amount could be read
+ */
+function usableFields(fields) {
+	return fields.date === null && fields.amountCents === null ? null : fields
+}
+
+/**
  * Waits for the AI of Nextcloud; gives up after SERVER_TIMEOUT_MS.
  *
  * @param {Blob} image photo of the receipt
- * @return {Promise<object|null>} read values, null if the server could not read the receipt
+ * @return {Promise<object|null>} read values, null if the server read neither date nor amount
  */
 async function recognizeOnServer(image) {
 	const recognitionId = await startServerRecognition(image)
@@ -27,7 +35,7 @@ async function recognizeOnServer(image) {
 		await wait(POLL_INTERVAL_MS)
 		const recognition = await fetchServerRecognition(recognitionId)
 		if (recognition.status !== STATUS_PENDING) {
-			return recognition.status === STATUS_DONE ? recognition.fields ?? parseReceiptText(recognition.text ?? '') : null
+			return recognition.status === STATUS_DONE ? usableFields(recognition.fields ?? parseReceiptText(recognition.text ?? '')) : null
 		}
 	}
 	return null

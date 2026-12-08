@@ -9,17 +9,22 @@ use OCA\HouseholdAccountBook\Service\Transfer\DecimalAmount;
 
 /**
  * Reads the JSON answer of an image analysis; answers may wrap the JSON in other text or a code block.
+ * Some models ignore the requested format and only transcribe the receipt; such answers give no fields.
  */
 final class ReceiptAnswerParser {
 	private const MAXIMUM_MERCHANT_LENGTH = 255;
 
-	public function parse(string $answer): ReceiptFields {
+	/**
+	 * @return ReceiptFields|null the read values, null if the answer has neither a usable date nor a usable total
+	 */
+	public function parse(string $answer): ?ReceiptFields {
 		$values = $this->decodeFirstJsonObject($answer);
-		return new ReceiptFields(
-			$this->date($values['date'] ?? null),
-			$this->amountCents($values['total'] ?? null),
-			$this->merchant($values['merchant'] ?? null),
-		);
+		$date = $this->date($values['date'] ?? null);
+		$amountCents = $this->amountCents($values['total'] ?? null);
+		if ($date === null && $amountCents === null) {
+			return null;
+		}
+		return new ReceiptFields($date, $amountCents, $this->merchant($values['merchant'] ?? null));
 	}
 
 	/**

@@ -92,6 +92,13 @@ class ReceiptRecognitionServiceTest extends TestCase {
 		$this->assertSame(['status' => 'done', 'fields' => ['date' => '2026-12-05', 'amountCents' => 999, 'merchant' => 'Bakery']], $result);
 	}
 
+	public function testReturnsAnAnalysisAnswerWithoutUsableJsonAsText(): void {
+		$answer = "KIOSK AM PARK\nZu zahlen 4,10 EUR\n28.11.2026";
+		$this->manager->method('getUserTask')->willReturn($this->task(AnalyzeImages::ID, Task::STATUS_SUCCESSFUL, ['output' => $answer]));
+
+		$this->assertSame(['status' => 'done', 'text' => $answer], $this->service->result('alice', 7)->jsonSerialize());
+	}
+
 	public function testReturnsTheTextOfATextRecognition(): void {
 		$this->manager->method('getUserTask')->willReturn($this->task(ImageToTextOpticalCharacterRecognition::ID, Task::STATUS_SUCCESSFUL, ['output' => ['BAKERY', 'SUM 9,99']]));
 

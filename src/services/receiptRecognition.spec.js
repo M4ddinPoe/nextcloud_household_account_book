@@ -51,6 +51,17 @@ describe('recognizeReceipt', () => {
 		await expect(result).resolves.toEqual(expect.objectContaining({ amountCents: 420, merchant: 'Bakery' }))
 	})
 
+	it('falls back to the browser when the AI of Nextcloud reads neither date nor amount', async () => {
+		fetchServerRecognitionAvailability.mockResolvedValue(true)
+		startServerRecognition.mockResolvedValue(7)
+		fetchServerRecognition.mockResolvedValue({ status: 'done', text: 'I cannot read this receipt.' })
+
+		const result = recognizeReceipt(image)
+		await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS)
+
+		await expect(result).resolves.toEqual({ date: '2026-12-01', amountCents: 350, merchant: 'Kiosk' })
+	})
+
 	it('falls back to the browser when the AI of Nextcloud fails or takes too long', async () => {
 		fetchServerRecognitionAvailability.mockResolvedValue(true)
 		startServerRecognition.mockResolvedValue(7)

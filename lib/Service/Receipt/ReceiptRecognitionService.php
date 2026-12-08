@@ -97,8 +97,16 @@ class ReceiptRecognitionService {
 	private function finishedRecognition(array $output, ReceiptTaskKind $kind): ReceiptRecognition {
 		$answer = $output['output'] ?? null;
 		if ($kind === ReceiptTaskKind::ImageAnalysis) {
-			return is_string($answer) ? ReceiptRecognition::withFields($this->answerParser->parse($answer)) : ReceiptRecognition::failed();
+			return is_string($answer) ? $this->analysisRecognition($answer) : ReceiptRecognition::failed();
 		}
 		return is_array($answer) ? ReceiptRecognition::withText(implode("\n", array_filter($answer, is_string(...)))) : ReceiptRecognition::failed();
+	}
+
+	/**
+	 * Answers without usable JSON are passed on as text, so the browser can still read date and total from them.
+	 */
+	private function analysisRecognition(string $answer): ReceiptRecognition {
+		$fields = $this->answerParser->parse($answer);
+		return $fields === null ? ReceiptRecognition::withText($answer) : ReceiptRecognition::withFields($fields);
 	}
 }
