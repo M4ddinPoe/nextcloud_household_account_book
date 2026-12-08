@@ -74,4 +74,12 @@ describe('VariableCostsView', () => {
 		expect(deleteExpense).not.toHaveBeenCalled()
 		expect(wrapper.text()).toContain('Cinema')
 	})
+
+	it('hides the balance when the household account book has only one member', async () => {
+		wrapper.unmount()
+		wrapper = await mountVariableCosts({ ...project, members: [project.members[1]] })
+
+		expect(wrapper.find('.balance').exists()).toBe(false)
+		expect(wrapper.text()).toContain('Groceries')
+	})
 })
