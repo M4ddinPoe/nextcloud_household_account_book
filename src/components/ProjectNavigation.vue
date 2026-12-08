@@ -13,7 +13,7 @@
 				:name="t(APP_ID, 'Dashboard')"
 				:to="{ name: ROUTE_DASHBOARD, params: { projectId: project.id } }" />
 			<NcAppNavigationItem
-				:name="t(APP_ID, 'Overview')"
+				:name="t(APP_ID, 'Fixed costs')"
 				:to="{ name: ROUTE_OVERVIEW, params: { projectId: project.id } }" />
 			<NcAppNavigationItem
 				:name="t(APP_ID, 'Variable costs')"

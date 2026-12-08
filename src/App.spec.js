@@ -49,7 +49,7 @@ describe('App', () => {
 		expect(mounted.router.currentRoute.value.fullPath).toBe('/projects/1/dashboard')
 		expect(wrapper.text()).toContain('Family')
 		expect(wrapper.text()).toContain('Dashboard')
-		expect(wrapper.text()).toContain('Overview')
+		expect(wrapper.text()).toContain('Fixed costs')
 	})
 
 	it('redirects to the start for household account books the user is no member of', async () => {

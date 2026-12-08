@@ -99,7 +99,6 @@ OC.L10N.register(
 		"Number of months": "Anzahl der Monate",
 		"Only the admin can change the setup.": "Nur der Admin kann das Setup ändern.",
 		"Other categories": "Andere Kategorien",
-		"Overview": "Übersicht",
 		"Paid": "Bezahlt",
 		"Paid by": "Bezahlt von",
 		"Party": "Party",
