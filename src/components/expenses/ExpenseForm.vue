@@ -25,18 +25,14 @@
 		<ShareEditor v-model="shareDraft" :amountCents="amountCents" />
 		<NcNoteCard v-if="errorMessage" type="error" :text="errorMessage" />
 		<div class="expense-form__actions">
-			<NcButton
-				type="submit"
-				variant="primary"
-				:disabled="isSaving"
-				@click="addsNext = false">
+			<NcButton type="submit" variant="primary" :disabled="isSaving">
 				{{ t(APP_ID, 'Save') }}
 			</NcButton>
 			<NcButton
 				v-if="allowsAddingNext"
 				type="submit"
 				:disabled="isSaving"
-				@click="addsNext = true">
+				data-adds-next>
 				{{ t(APP_ID, 'Save and next') }}
 			</NcButton>
 			<NcButton variant="tertiary" @click="emit('done')">
@@ -83,7 +79,6 @@ const payer = ref(payerOptions.find((option) => option.id === wantedPayerId) ?? 
 const shareDraft = ref(createShareDraft(props.expense, props.members))
 const errorMessage = ref('')
 const isSaving = ref(false)
-const addsNext = ref(false)
 
 const amountCents = computed(() => parseAmountToCents(amountText.value))
 const titleField = useTemplateRef('titleField')
@@ -114,8 +109,11 @@ function validationError(sharesRequest) {
 
 /**
  * Validates locally, saves the expense and on success closes the form or asks for an empty one for the next expense.
+ *
+ * @param {SubmitEvent} event submission, its submitter is the clicked button or the default button on enter
  */
-async function submit() {
+async function submit(event) {
+	const addsNext = event.submitter?.hasAttribute('data-adds-next') ?? false
 	const sharesRequest = toSharesRequest(shareDraft.value)
 	errorMessage.value = validationError(sharesRequest)
 	if (errorMessage.value) {
@@ -131,7 +129,7 @@ async function submit() {
 			payerMemberId: payer.value.id,
 			...sharesRequest,
 		})
-		emit(addsNext.value ? 'next' : 'done')
+		emit(addsNext ? 'next' : 'done')
 	} catch (error) {
 		errorMessage.value = error.response?.data?.message ?? t(APP_ID, 'The expense could not be saved.')
 	} finally {

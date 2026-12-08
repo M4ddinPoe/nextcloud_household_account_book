@@ -68,6 +68,24 @@ describe('VariableCostsView adding expenses', () => {
 		expect(nextForm.findAll('input')[0].element.value).toBe('')
 	})
 
+	it('closes the form on enter after a failed save and next', async () => {
+		createExpense.mockRejectedValueOnce(new Error('offline'))
+		createExpense.mockResolvedValue({ id: 3, title: 'Pizza', amountCents: 3000, categoryId: null, date: '2026-12-07', payerMemberId: 2, splitMode: 'equal', shares: equalShares })
+		await iconButton(wrapper, 'Add expense').trigger('click')
+		const form = wrapper.findComponent(ExpenseForm)
+		const [titleInput, amountInput] = form.findAll('input')
+		await titleInput.setValue('Pizza')
+		await amountInput.setValue('30')
+		await form.findAll('button').find((button) => button.text() === 'Save and next').trigger('click')
+		await flushPromises()
+
+		await form.find('form').trigger('submit')
+		await flushPromises()
+
+		expect(createExpense).toHaveBeenCalledTimes(2)
+		expect(wrapper.findComponent(ExpenseForm).exists()).toBe(false)
+	})
+
 	it('closes the form after saving with save', async () => {
 		createExpense.mockResolvedValue({ id: 3, title: 'Pizza', amountCents: 3000, categoryId: null, date: '2026-12-07', payerMemberId: 2, splitMode: 'equal', shares: equalShares })
 		await iconButton(wrapper, 'Add expense').trigger('click')
