@@ -1,6 +1,7 @@
 <template>
 	<form class="expense-form" @submit.prevent="submit">
 		<NcTextField
+			ref="titleField"
 			v-model="title"
 			:label="t(APP_ID, 'Title')"
 			:maxlength="255"
@@ -27,6 +28,13 @@
 			<NcButton type="submit" variant="primary" :disabled="isSaving">
 				{{ t(APP_ID, 'Save') }}
 			</NcButton>
+			<NcButton
+				v-if="allowsAddingNext"
+				type="submit"
+				:disabled="isSaving"
+				data-adds-next>
+				{{ t(APP_ID, 'Save and next') }}
+			</NcButton>
 			<NcButton variant="tertiary" @click="emit('done')">
 				{{ t(APP_ID, 'Cancel') }}
 			</NcButton>
@@ -36,7 +44,7 @@
 
 <script setup>
 import { t } from '@nextcloud/l10n'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NcDateTimePickerNative from '@nextcloud/vue/components/NcDateTimePickerNative'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
@@ -56,9 +64,10 @@ const props = defineProps({
 	categories: { type: Array, required: true },
 	membership: { type: Object, default: null },
 	saveExpense: { type: Function, required: true },
+	allowsAddingNext: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['done'])
+const emit = defineEmits(['done', 'next'])
 
 const payerOptions = assignableMembers(props.membership, props.members).map((member) => ({ id: member.id, label: member.displayName }))
 const wantedPayerId = props.expense?.payerMemberId ?? props.membership?.id
@@ -72,6 +81,9 @@ const errorMessage = ref('')
 const isSaving = ref(false)
 
 const amountCents = computed(() => parseAmountToCents(amountText.value))
+const titleField = useTemplateRef('titleField')
+
+onMounted(() => titleField.value.focus())
 
 const SHARE_ERROR_MESSAGES = {
 	[SHARE_ERROR_NO_PARTICIPANTS]: t(APP_ID, 'Please choose at least one member who shares the expense.'),
@@ -96,9 +108,12 @@ function validationError(sharesRequest) {
 }
 
 /**
- * Validates locally, saves the expense and closes the form on success.
+ * Validates locally, saves the expense and on success closes the form or asks for an empty one for the next expense.
+ *
+ * @param {SubmitEvent} event submission, its submitter is the clicked button or the default button on enter
  */
-async function submit() {
+async function submit(event) {
+	const addsNext = event.submitter?.hasAttribute('data-adds-next') ?? false
 	const sharesRequest = toSharesRequest(shareDraft.value)
 	errorMessage.value = validationError(sharesRequest)
 	if (errorMessage.value) {
@@ -114,7 +129,7 @@ async function submit() {
 			payerMemberId: payer.value.id,
 			...sharesRequest,
 		})
-		emit('done')
+		emit(addsNext ? 'next' : 'done')
 	} catch (error) {
 		errorMessage.value = error.response?.data?.message ?? t(APP_ID, 'The expense could not be saved.')
 	} finally {

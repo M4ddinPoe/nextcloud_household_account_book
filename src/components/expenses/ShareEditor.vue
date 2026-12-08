@@ -4,22 +4,25 @@
 		<NcCheckboxRadioSwitch :modelValue="draft.isUnequal" type="switch" @update:modelValue="changeUnequal">
 			{{ t(APP_ID, 'Split unequally') }}
 		</NcCheckboxRadioSwitch>
-		<div v-for="participant in draft.participants" :key="participant.memberId" class="share-editor__row">
-			<NcCheckboxRadioSwitch
-				:modelValue="participant.isSelected"
-				@update:modelValue="(isSelected) => changeParticipant(participant.memberId, { isSelected })">
-				{{ participant.name }}
-			</NcCheckboxRadioSwitch>
-			<NcTextField
-				v-if="draft.isUnequal && participant.isSelected"
-				class="share-editor__percent"
-				:modelValue="participant.percentText"
-				:label="t(APP_ID, 'Percentage of {name}', { name: participant.name })"
-				inputmode="decimal"
-				@update:modelValue="(percentText) => changeParticipant(participant.memberId, { percentText })" />
-			<span v-if="participant.isSelected" class="share-editor__amount">
-				{{ formatCents(preview.get(participant.memberId) ?? 0) }}
-			</span>
+		<div class="share-editor__participants" :class="{ 'share-editor__participants--unequal': draft.isUnequal }">
+			<div v-for="participant in draft.participants" :key="participant.memberId" class="share-editor__row">
+				<NcCheckboxRadioSwitch
+					class="share-editor__member"
+					:modelValue="participant.isSelected"
+					@update:modelValue="(isSelected) => changeParticipant(participant.memberId, { isSelected })">
+					{{ participant.name }}
+				</NcCheckboxRadioSwitch>
+				<NcTextField
+					v-if="draft.isUnequal && participant.isSelected"
+					class="share-editor__percent"
+					:modelValue="participant.percentText"
+					:label="t(APP_ID, 'Percentage of {name}', { name: participant.name })"
+					inputmode="decimal"
+					@update:modelValue="(percentText) => changeParticipant(participant.memberId, { percentText })" />
+				<span v-if="participant.isSelected" class="share-editor__amount">
+					{{ formatCents(preview.get(participant.memberId) ?? 0) }}
+				</span>
+			</div>
 		</div>
 		<p v-if="draft.isUnequal" class="share-editor__total" :class="[{ 'share-editor__total--invalid': totalBasisPoints !== FULL_BASIS_POINTS }]">
 			{{ t(APP_ID, 'Total: {percent} %', { percent: basisPointsToInputText(totalBasisPoints) }) }}
@@ -78,19 +81,33 @@ function changeParticipant(memberId, changes) {
 		font-weight: bold;
 	}
 
-	&__row {
-		display: flex;
+	&__participants {
+		display: grid;
+		grid-template-columns: max-content 10em 1fr;
+		grid-auto-rows: minmax(var(--default-clickable-area), auto);
 		align-items: center;
-		gap: calc(var(--default-grid-baseline) * 2);
-		min-height: var(--default-clickable-area);
+		gap: var(--default-grid-baseline) calc(var(--default-grid-baseline) * 2);
+	}
+
+	&__participants--unequal {
+		row-gap: calc(var(--default-grid-baseline) + 5px);
+	}
+
+	&__row {
+		display: contents;
+	}
+
+	&__member {
+		grid-column: 1;
 	}
 
 	&__percent {
-		max-width: 10em;
+		grid-column: 2;
 	}
 
 	&__amount {
-		margin-inline-start: auto;
+		grid-column: 3;
+		justify-self: end;
 		color: var(--color-text-maxcontrast);
 		font-variant-numeric: tabular-nums;
 	}

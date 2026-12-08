@@ -2,7 +2,7 @@
 	<div v-if="project" class="variable-costs">
 		<h2>{{ t(APP_ID, 'Variable costs') }}: {{ project.title }}</h2>
 		<NcNoteCard v-if="hasLoadError" type="error" :text="t(APP_ID, 'The expenses could not be loaded.')" />
-		<BalanceSection :expenses="expenses" :members="project.members" />
+		<BalanceSection v-if="hasSeveralMembers" :expenses="expenses" :members="project.members" />
 		<PeriodFilter v-model="period" />
 		<ExpenseList
 			:expenses="expensesInPeriod"
@@ -43,6 +43,7 @@ const project = computed(() => projectStore.projectById(props.projectId))
 const membership = computed(() => findMembership(project.value, getCurrentUser()?.uid))
 const expenses = computed(() => expenseStore.expensesOf(props.projectId))
 const expensesInPeriod = computed(() => expenses.value.filter((expense) => isInPeriod(period.value, expense.date)))
+const hasSeveralMembers = computed(() => project.value.members.length > 1)
 const categories = computed(() => categoryStore.categoriesOf(props.projectId))
 
 watch(() => props.projectId, async (projectId) => {
