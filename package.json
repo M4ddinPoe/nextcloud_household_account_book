@@ -24,8 +24,10 @@
 		"@nextcloud/l10n": "^3.4.1",
 		"@nextcloud/router": "^3.2.0",
 		"@nextcloud/vue": "^9.15.0",
+		"chart.js": "^4.6.3",
 		"pinia": "^4.1.0",
 		"vue": "^3.5.47",
+		"vue-chartjs": "^5.3.7",
 		"vue-material-design-icons": "^5.4.0",
 		"vue-router": "^5.6.1"
 	},
