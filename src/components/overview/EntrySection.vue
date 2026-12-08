@@ -130,6 +130,7 @@ $cell-padding: calc(var(--default-grid-baseline) * 2);
 		border: 1px solid var(--color-border);
 		text-align: start;
 		vertical-align: middle;
+		white-space: normal;
 		overflow-wrap: anywhere;
 	}
 
