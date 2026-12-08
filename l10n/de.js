@@ -97,6 +97,7 @@ OC.L10N.register(
 		"Repairs": "Werkstatt",
 		"Restaurant": "Restaurant",
 		"Save": "Speichern",
+		"Save and next": "Speichern und weiter",
 		"Save title": "Titel speichern",
 		"Setup": "Setup",
 		"Share": "Anteil",

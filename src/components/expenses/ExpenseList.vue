@@ -41,11 +41,14 @@
 				<tr v-if="isAdding">
 					<td :colspan="EXPENSE_COLUMN_COUNT">
 						<ExpenseForm
+							:key="newExpenseFormKey"
 							:members="members"
 							:categories="categories"
 							:membership="membership"
 							:saveExpense="(values) => saveExpense(null, values)"
-							@done="isAdding = false" />
+							allowsAddingNext
+							@done="isAdding = false"
+							@next="newExpenseFormKey++" />
 					</td>
 				</tr>
 				<tr v-if="expenses.length === 0 && !isAdding">
@@ -89,6 +92,7 @@ const props = defineProps({
 })
 
 const isAdding = ref(false)
+const newExpenseFormKey = ref(0)
 
 const totalCents = computed(() => props.expenses.reduce((sum, expense) => sum + expense.amountCents, 0))
 const canAddExpenses = computed(() => assignableMembers(props.membership, props.members).length > 0)
