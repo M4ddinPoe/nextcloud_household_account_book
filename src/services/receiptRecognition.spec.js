@@ -1,0 +1,71 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { fetchServerRecognition, fetchServerRecognitionAvailability, startServerRecognition } from './receiptApi.js'
+import { POLL_INTERVAL_MS, recognizeReceipt, SERVER_TIMEOUT_MS } from './receiptRecognition.js'
+import { readReceiptText } from './tesseractReceiptReader.js'
+
+vi.mock('./receiptApi.js')
+vi.mock('./tesseractReceiptReader.js')
+
+const image = new Blob(['jpeg'])
+const serverFields = { date: '2026-12-05', amountCents: 999, merchant: 'Bakery' }
+
+describe('recognizeReceipt', () => {
+	beforeEach(() => {
+		vi.resetAllMocks()
+		vi.useFakeTimers()
+		readReceiptText.mockResolvedValue('Kiosk\nSUMME 3,50\n01.12.2026')
+	})
+
+	afterEach(() => {
+		vi.useRealTimers()
+	})
+
+	it('reads the receipt in the browser when Nextcloud has no AI', async () => {
+		fetchServerRecognitionAvailability.mockResolvedValue(false)
+
+		await expect(recognizeReceipt(image)).resolves.toEqual({ date: '2026-12-01', amountCents: 350, merchant: 'Kiosk' })
+		expect(startServerRecognition).not.toHaveBeenCalled()
+	})
+
+	it('waits for the AI of Nextcloud and returns its values', async () => {
+		fetchServerRecognitionAvailability.mockResolvedValue(true)
+		startServerRecognition.mockResolvedValue(7)
+		fetchServerRecognition.mockResolvedValueOnce({ status: 'pending' }).mockResolvedValueOnce({ status: 'done', fields: serverFields })
+
+		const result = recognizeReceipt(image)
+		await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS * 2)
+
+		await expect(result).resolves.toEqual(serverFields)
+		expect(fetchServerRecognition).toHaveBeenCalledWith(7)
+		expect(readReceiptText).not.toHaveBeenCalled()
+	})
+
+	it('reads the text that the text recognition of Nextcloud returns', async () => {
+		fetchServerRecognitionAvailability.mockResolvedValue(true)
+		startServerRecognition.mockResolvedValue(7)
+		fetchServerRecognition.mockResolvedValue({ status: 'done', text: 'Bakery\nTOTAL 4.20' })
+
+		const result = recognizeReceipt(image)
+		await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS)
+
+		await expect(result).resolves.toEqual(expect.objectContaining({ amountCents: 420, merchant: 'Bakery' }))
+	})
+
+	it('falls back to the browser when the AI of Nextcloud fails or takes too long', async () => {
+		fetchServerRecognitionAvailability.mockResolvedValue(true)
+		startServerRecognition.mockResolvedValue(7)
+		fetchServerRecognition.mockResolvedValue({ status: 'pending' })
+
+		const result = recognizeReceipt(image)
+		await vi.advanceTimersByTimeAsync(SERVER_TIMEOUT_MS)
+
+		await expect(result).resolves.toEqual(expect.objectContaining({ amountCents: 350 }))
+	})
+
+	it('returns empty values when nothing can read the receipt', async () => {
+		fetchServerRecognitionAvailability.mockRejectedValue(new Error('offline'))
+		readReceiptText.mockRejectedValue(new Error('no wasm'))
+
+		await expect(recognizeReceipt(image)).resolves.toEqual({ date: null, amountCents: null, merchant: null })
+	})
+})
