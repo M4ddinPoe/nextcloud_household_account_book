@@ -2,12 +2,23 @@ import { t } from '@nextcloud/l10n'
 import { onUnmounted, ref } from 'vue'
 import { APP_ID } from '../../appId.js'
 import { fetchNextcloudFile } from '../../services/nextcloudFileContent.js'
-import { prepareReceiptImage } from '../../services/receiptImage.js'
+import { ImageConversionBlockedError, MAXIMUM_UPLOAD_BYTES, prepareReceiptImage } from '../../services/receiptImage.js'
 import { recognizeReceipt } from '../../services/receiptRecognition.js'
 
 export const STEP_CHOOSE = 'choose'
 export const STEP_READING = 'reading'
 export const STEP_REVIEW = 'review'
+
+/**
+ * @param {Error} error why the image could not be prepared
+ * @return {string} message for the user
+ */
+function readingErrorMessage(error) {
+	if (error instanceof ImageConversionBlockedError) {
+		return t(APP_ID, 'Your browser blocks converting this image, for example because of its fingerprinting protection. Please choose a JPEG, PNG or WebP image of at most {size} MB.', { size: MAXIMUM_UPLOAD_BYTES / 1024 / 1024 })
+	}
+	return t(APP_ID, 'The image could not be opened. Please choose a JPEG, PNG or WebP image.')
+}
 
 /**
  * @param {object} state refs of useReceiptReading
@@ -23,8 +34,8 @@ async function readReceipt(state, loadImage) {
 		state.suggestion.value = { title: merchant ?? '', amountCents, date }
 		state.hasReadNothing.value = date === null && amountCents === null
 		state.step.value = STEP_REVIEW
-	} catch {
-		state.errorMessage.value = t(APP_ID, 'The image could not be opened. Please choose a JPEG, PNG or WebP image.')
+	} catch (error) {
+		state.errorMessage.value = readingErrorMessage(error)
 		state.step.value = STEP_CHOOSE
 	}
 }

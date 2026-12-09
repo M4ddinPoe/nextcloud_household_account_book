@@ -251,6 +251,7 @@ OC.L10N.register(
 		"You are not allowed to read this file.": "Du darfst diese Datei nicht lesen.",
 		"You are not allowed to save files in this folder.": "Du darfst in diesem Ordner keine Dateien speichern.",
 		"You can only edit your own entries.": "Du kannst nur deine eigenen Einträge bearbeiten.",
+		"Your browser blocks converting this image, for example because of its fingerprinting protection. Please choose a JPEG, PNG or WebP image of at most {size} MB.": "Dein Browser verhindert, dass dieses Bild umgewandelt wird, zum Beispiel durch seinen Schutz vor Fingerprinting. Bitte wähle ein JPEG-, PNG- oder WebP-Bild mit höchstens {size} MB.",
 		"{debtor} owes {creditor}": "{debtor} schuldet {creditor}"
 	},
 	"nplurals=2; plural=(n != 1);"

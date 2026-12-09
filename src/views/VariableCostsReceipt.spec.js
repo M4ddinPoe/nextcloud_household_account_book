@@ -5,7 +5,7 @@ import ReceiptDialog from '../components/receipts/ReceiptDialog.vue'
 import ReceiptSourceChooser from '../components/receipts/ReceiptSourceChooser.vue'
 import { createExpense } from '../services/expenseApi.js'
 import { fetchNextcloudFile } from '../services/nextcloudFileContent.js'
-import { prepareReceiptImage } from '../services/receiptImage.js'
+import { ImageConversionBlockedError, prepareReceiptImage } from '../services/receiptImage.js'
 import { recognizeReceipt } from '../services/receiptRecognition.js'
 import { equalShares, iconButton, mountVariableCosts } from '../test/variableCosts.js'
 
@@ -103,6 +103,17 @@ describe('VariableCostsView capturing receipts', () => {
 
 		expect(document.body.textContent).toContain('The image could not be opened.')
 		expect(dialog.findComponent(ReceiptSourceChooser).exists()).toBe(true)
+		expect(recognizeReceipt).not.toHaveBeenCalled()
+	})
+
+	it('explains when the browser blocks converting a large image', async () => {
+		prepareReceiptImage.mockRejectedValue(new ImageConversionBlockedError())
+		const dialog = await openReceiptDialog()
+
+		dialog.findComponent(ReceiptSourceChooser).vm.$emit('uploaded', photo)
+		await flushPromises()
+
+		expect(document.body.textContent).toContain('Your browser blocks converting this image')
 		expect(recognizeReceipt).not.toHaveBeenCalled()
 	})
 })
