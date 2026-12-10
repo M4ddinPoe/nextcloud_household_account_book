@@ -1,5 +1,5 @@
 import { parseReceiptText } from '../models/receiptText.js'
-import { fetchServerRecognition, fetchServerRecognitionAvailability, startServerRecognition } from './receiptApi.js'
+import { cancelServerRecognition, fetchServerRecognition, fetchServerRecognitionAvailability, startServerRecognition } from './receiptApi.js'
 import { readReceiptText } from './tesseractReceiptReader.js'
 
 export const POLL_INTERVAL_MS = 2000
@@ -10,6 +10,8 @@ export const READER_BROWSER = 'browser'
 export const READER_NONE = 'none'
 export const SERVER_UNAVAILABLE = 'unavailable'
 export const SERVER_FAILED = 'failed'
+export const SERVER_TIMEOUT = 'timeout'
+export const SERVER_UNUSABLE = 'unusable'
 
 const STATUS_DONE = 'done'
 const STATUS_PENDING = 'pending'
@@ -24,19 +26,36 @@ function wait(milliseconds) {
 
 /**
  * @param {{status: string, fields?: object, text?: string, provider?: string}} recognition finished recognition
- * @return {{fields: object, provider: string|null}|null} read values and provider, null without date and amount
+ * @return {{result?: object, reason?: string, answer?: string}} read values and provider, or why there are none
+ *     and, for an answer without date and amount, the answer of the AI
  */
-function serverResult(recognition) {
+function serverOutcome(recognition) {
+	if (recognition.status !== STATUS_DONE) {
+		return { reason: SERVER_FAILED }
+	}
 	const fields = recognition.fields ?? parseReceiptText(recognition.text ?? '')
-	const isUsable = recognition.status === STATUS_DONE && (fields.date !== null || fields.amountCents !== null)
-	return isUsable ? { fields, provider: recognition.provider ?? null } : null
+	if (fields.date !== null || fields.amountCents !== null) {
+		return { result: { fields, provider: recognition.provider ?? null } }
+	}
+	return recognition.text ? { reason: SERVER_UNUSABLE, answer: recognition.text } : { reason: SERVER_UNUSABLE }
 }
 
 /**
- * Waits for the AI of Nextcloud; gives up after SERVER_TIMEOUT_MS.
+ * @param {number} recognitionId recognition the browser no longer waits for
+ */
+async function cancelQuietly(recognitionId) {
+	try {
+		await cancelServerRecognition(recognitionId)
+	} catch {
+		// The server deletes left over images after a day anyway.
+	}
+}
+
+/**
+ * Waits for the AI of Nextcloud; gives up and cancels the recognition after SERVER_TIMEOUT_MS.
  *
  * @param {Blob} image photo of the receipt
- * @return {Promise<object|null>} result of serverResult, null if the server gave no usable result in time
+ * @return {Promise<object>} result of serverOutcome, or SERVER_TIMEOUT as reason
  */
 async function recognizeOnServer(image) {
 	const recognitionId = await startServerRecognition(image)
@@ -44,23 +63,23 @@ async function recognizeOnServer(image) {
 		await wait(POLL_INTERVAL_MS)
 		const recognition = await fetchServerRecognition(recognitionId)
 		if (recognition.status !== STATUS_PENDING) {
-			return serverResult(recognition)
+			return serverOutcome(recognition)
 		}
 	}
-	return null
+	await cancelQuietly(recognitionId)
+	return { reason: SERVER_TIMEOUT }
 }
 
 /**
  * @param {Blob} image photo of the receipt
- * @return {Promise<{result?: object, reason?: string}>} the server result, or why there is none
+ * @return {Promise<{result?: object, reason?: string, answer?: string}>} the server result, or why there is none
  */
 async function tryServer(image) {
 	try {
 		if (!await fetchServerRecognitionAvailability()) {
 			return { reason: SERVER_UNAVAILABLE }
 		}
-		const result = await recognizeOnServer(image)
-		return result ? { result } : { reason: SERVER_FAILED }
+		return await recognizeOnServer(image)
 	} catch {
 		return { reason: SERVER_FAILED }
 	}
@@ -72,16 +91,16 @@ async function tryServer(image) {
  * @param {Blob} image photo of the receipt
  * @return {Promise<{fields: {date: string|null, amountCents: number|null, merchant: string|null}, reader: object}>}
  *     read values, null if not found, and who read them: READER_SERVER with the provider name, or READER_BROWSER
- *     or READER_NONE with the reason why the server did not read them
+ *     or READER_NONE with the reason why the server did not read them and an unusable answer of the AI, if any
  */
 export async function recognizeReceipt(image) {
-	const { result, reason } = await tryServer(image)
+	const { result, ...whyNotServer } = await tryServer(image)
 	if (result) {
 		return { fields: result.fields, reader: { kind: READER_SERVER, provider: result.provider } }
 	}
 	try {
-		return { fields: parseReceiptText(await readReceiptText(image)), reader: { kind: READER_BROWSER, reason } }
+		return { fields: parseReceiptText(await readReceiptText(image)), reader: { kind: READER_BROWSER, ...whyNotServer } }
 	} catch {
-		return { fields: NO_FIELDS, reader: { kind: READER_NONE, reason } }
+		return { fields: NO_FIELDS, reader: { kind: READER_NONE, ...whyNotServer } }
 	}
 }

@@ -28,3 +28,12 @@ export async function fetchServerRecognition(recognitionId) {
 	const response = await axios.get(generateUrl('/apps/household_account_book/api/receipts/recognitions/{recognitionId}', { recognitionId }))
 	return response.data
 }
+
+/**
+ * Gives up a recognition; the server deletes its image and task.
+ *
+ * @param {number} recognitionId started recognition
+ */
+export async function cancelServerRecognition(recognitionId) {
+	await axios.delete(generateUrl('/apps/household_account_book/api/receipts/recognitions/{recognitionId}', { recognitionId }))
+}

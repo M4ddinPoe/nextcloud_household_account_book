@@ -130,6 +130,23 @@ class ReceiptRecognitionServiceTest extends TestCase {
 		$this->service->result('alice', 7);
 	}
 
+	public function testCancellingDeletesTheTaskAndItsImageEvenIfItIsStillPending(): void {
+		$task = $this->task(AnalyzeImages::ID, Task::STATUS_SCHEDULED);
+		$this->manager->method('getUserTask')->with(7, 'alice')->willReturn($task);
+		$this->temporaryFiles->expects($this->once())->method('delete')->with('alice', [42]);
+		$this->manager->expects($this->once())->method('deleteTask')->with($task);
+
+		$this->service->cancel('alice', 7);
+	}
+
+	public function testCannotCancelTasksOfOtherApps(): void {
+		$this->manager->method('getUserTask')->willReturn(new Task(AnalyzeImages::ID, ['images' => [42], 'input' => ''], 'assistant', 'alice'));
+		$this->manager->expects($this->never())->method('deleteTask');
+		$this->expectException(NotFoundException::class);
+
+		$this->service->cancel('alice', 7);
+	}
+
 	private function usePreferredProvider(string $name): void {
 		$provider = $this->createMock(IProvider::class);
 		$provider->method('getName')->willReturn($name);

@@ -49,4 +49,16 @@ class ReceiptApiController extends Controller {
 	public function result(int $recognitionId): JSONResponse {
 		return $this->respond(fn () => $this->recognitionService->result($this->currentUserId(), $recognitionId));
 	}
+
+	/**
+	 * Gives up a recognition and deletes its image, e.g. when the AI takes too long.
+	 */
+	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'DELETE', url: '/api/receipts/recognitions/{recognitionId}')]
+	public function cancel(int $recognitionId): JSONResponse {
+		return $this->respond(function () use ($recognitionId): array {
+			$this->recognitionService->cancel($this->currentUserId(), $recognitionId);
+			return [];
+		});
+	}
 }

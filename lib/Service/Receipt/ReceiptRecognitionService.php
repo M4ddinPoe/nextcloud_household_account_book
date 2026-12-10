@@ -55,10 +55,22 @@ class ReceiptRecognitionService {
 		$kind = ReceiptTaskKind::from($task->getTaskTypeId());
 		$recognition = $this->recognitionOf($task, $kind);
 		if ($recognition->isFinished()) {
-			$this->temporaryFiles->delete($userId, $kind->imageFileIds($task->getInput()));
-			$this->taskProcessingManager->deleteTask($task);
+			$this->remove($userId, $task, $kind);
 		}
 		return $recognition;
+	}
+
+	/**
+	 * For a recognition the browser no longer waits for: its image and task are deleted, even if it is still pending.
+	 */
+	public function cancel(string $userId, int $recognitionId): void {
+		$task = $this->findTask($userId, $recognitionId);
+		$this->remove($userId, $task, ReceiptTaskKind::from($task->getTaskTypeId()));
+	}
+
+	private function remove(string $userId, Task $task, ReceiptTaskKind $kind): void {
+		$this->temporaryFiles->delete($userId, $kind->imageFileIds($task->getInput()));
+		$this->taskProcessingManager->deleteTask($task);
 	}
 
 	private function availableKind(string $userId): ?ReceiptTaskKind {

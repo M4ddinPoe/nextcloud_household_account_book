@@ -76,4 +76,10 @@ class ReceiptApiControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->result(8)->getStatus());
 	}
+
+	public function testCancelsARecognition(): void {
+		$this->service->expects($this->once())->method('cancel')->with('alice', 7);
+
+		$this->assertSame(Http::STATUS_OK, $this->controller->cancel(7)->getStatus());
+	}
 }

@@ -21,6 +21,10 @@
 			"Kategorie {name} und ihre Unterkategorie löschen? Ihre Einträge bleiben ohne Kategorie erhalten.",
 			"Kategorie {name} und ihre %n Unterkategorien löschen? Ihre Einträge bleiben ohne Kategorie erhalten."
 		],
+		"_Read in the browser with tesseract.js, because the AI of Nextcloud did not answer within %n minute._::_Read in the browser with tesseract.js, because the AI of Nextcloud did not answer within %n minutes._": [
+			"Im Browser mit tesseract.js gelesen, weil die KI von Nextcloud nicht innerhalb von %n Minute geantwortet hat.",
+			"Im Browser mit tesseract.js gelesen, weil die KI von Nextcloud nicht innerhalb von %n Minuten geantwortet hat."
+		],
 		"Add": "Hinzufügen",
 		"Add category": "Kategorie hinzufügen",
 		"Add entry": "Eintrag hinzufügen",
@@ -161,7 +165,8 @@
 		"Read by the AI of Nextcloud ({provider}).": "Gelesen von der KI von Nextcloud ({provider}).",
 		"Read by the AI of Nextcloud.": "Gelesen von der KI von Nextcloud.",
 		"Read in the browser with tesseract.js, because no AI for reading receipts is set up in Nextcloud.": "Im Browser mit tesseract.js gelesen, weil in Nextcloud keine KI zum Lesen von Kassenbons eingerichtet ist.",
-		"Read in the browser with tesseract.js, because the AI of Nextcloud gave no usable result.": "Im Browser mit tesseract.js gelesen, weil die KI von Nextcloud kein brauchbares Ergebnis geliefert hat.",
+		"Read in the browser with tesseract.js, because the AI of Nextcloud reported an error.": "Im Browser mit tesseract.js gelesen, weil die KI von Nextcloud einen Fehler gemeldet hat.",
+		"Read in the browser with tesseract.js, because the answer of the AI of Nextcloud contained neither date nor amount.": "Im Browser mit tesseract.js gelesen, weil die Antwort der KI von Nextcloud weder Datum noch Betrag enthielt.",
 		"Reading the receipt …": "Kassenbon wird gelesen …",
 		"Receipt": "Kassenbon",
 		"Remove": "Entfernen",
@@ -181,6 +186,7 @@
 		"Shared by": "Geteilt durch",
 		"Show as table": "Als Tabelle anzeigen",
 		"Show chart": "Diagramm anzeigen",
+		"Show the answer of the AI": "Antwort der KI anzeigen",
 		"Split unequally": "Ungleichmäßig aufteilen",
 		"Sport": "Sport",
 		"Streaming": "Streaming",

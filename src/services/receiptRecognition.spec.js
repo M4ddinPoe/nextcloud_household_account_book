@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fetchServerRecognition, fetchServerRecognitionAvailability, startServerRecognition } from './receiptApi.js'
+import { cancelServerRecognition, fetchServerRecognition, fetchServerRecognitionAvailability, startServerRecognition } from './receiptApi.js'
 import { POLL_INTERVAL_MS, recognizeReceipt, SERVER_TIMEOUT_MS } from './receiptRecognition.js'
 import { readReceiptText } from './tesseractReceiptReader.js'
 
@@ -60,18 +60,34 @@ describe('recognizeReceipt', () => {
 		const result = recognizeReceipt(image)
 		await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS)
 
+		await expect(result).resolves.toEqual({
+			fields: browserFields,
+			reader: { kind: 'browser', reason: 'unusable', answer: 'I cannot read this receipt.' },
+		})
+	})
+
+	it('falls back to the browser when the AI of Nextcloud fails', async () => {
+		fetchServerRecognitionAvailability.mockResolvedValue(true)
+		startServerRecognition.mockResolvedValue(7)
+		fetchServerRecognition.mockResolvedValue({ status: 'failed' })
+
+		const result = recognizeReceipt(image)
+		await vi.advanceTimersByTimeAsync(POLL_INTERVAL_MS)
+
 		await expect(result).resolves.toEqual({ fields: browserFields, reader: { kind: 'browser', reason: 'failed' } })
 	})
 
-	it('falls back to the browser when the AI of Nextcloud fails or takes too long', async () => {
+	it('cancels the recognition and falls back to the browser when the AI of Nextcloud takes too long', async () => {
 		fetchServerRecognitionAvailability.mockResolvedValue(true)
 		startServerRecognition.mockResolvedValue(7)
 		fetchServerRecognition.mockResolvedValue({ status: 'pending' })
+		cancelServerRecognition.mockRejectedValue(new Error('already gone'))
 
 		const result = recognizeReceipt(image)
 		await vi.advanceTimersByTimeAsync(SERVER_TIMEOUT_MS)
 
-		await expect(result).resolves.toEqual({ fields: browserFields, reader: { kind: 'browser', reason: 'failed' } })
+		await expect(result).resolves.toEqual({ fields: browserFields, reader: { kind: 'browser', reason: 'timeout' } })
+		expect(cancelServerRecognition).toHaveBeenCalledWith(7)
 	})
 
 	it('returns empty values when nothing can read the receipt', async () => {
