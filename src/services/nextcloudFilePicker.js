@@ -34,8 +34,10 @@ export function pickNextcloudFolder(title, buttonLabel) {
 /**
  * @param {string} title title of the dialog
  * @param {string} buttonLabel label of the confirming button
+ * @param {string[]} mimeTypes types of files to show, all files if empty
  * @return {Promise<string|null>} file in the user's Nextcloud files, null if none was chosen
  */
-export function pickNextcloudFile(title, buttonLabel) {
-	return pickPath(getFilePickerBuilder(title).setCanPick((node) => node.type === 'file'), buttonLabel)
+export function pickNextcloudFile(title, buttonLabel, mimeTypes = []) {
+	const builder = getFilePickerBuilder(title).setCanPick((node) => node.type === 'file')
+	return pickPath(mimeTypes.length > 0 ? builder.setMimeTypeFilter(mimeTypes) : builder, buttonLabel)
 }

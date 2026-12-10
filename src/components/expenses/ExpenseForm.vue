@@ -60,6 +60,7 @@ import { assignableMembers } from '../../models/permissions.js'
 
 const props = defineProps({
 	expense: { type: Object, default: null },
+	suggestion: { type: Object, default: null },
 	members: { type: Array, required: true },
 	categories: { type: Array, required: true },
 	membership: { type: Object, default: null },
@@ -70,11 +71,12 @@ const props = defineProps({
 const emit = defineEmits(['done', 'next'])
 
 const payerOptions = assignableMembers(props.membership, props.members).map((member) => ({ id: member.id, label: member.displayName }))
-const wantedPayerId = props.expense?.payerMemberId ?? props.membership?.id
-const title = ref(props.expense?.title ?? '')
-const amountText = ref(props.expense ? centsToInputText(props.expense.amountCents) : '')
-const date = ref(toLocalDate(props.expense?.date ?? localIsoDate()))
-const categoryId = ref(props.expense?.categoryId ?? null)
+const initialValues = props.expense ?? props.suggestion
+const wantedPayerId = initialValues?.payerMemberId ?? props.membership?.id
+const title = ref(initialValues?.title ?? '')
+const amountText = ref(Number.isInteger(initialValues?.amountCents) ? centsToInputText(initialValues.amountCents) : '')
+const date = ref(toLocalDate(initialValues?.date ?? localIsoDate()))
+const categoryId = ref(initialValues?.categoryId ?? null)
 const payer = ref(payerOptions.find((option) => option.id === wantedPayerId) ?? payerOptions[0] ?? null)
 const shareDraft = ref(createShareDraft(props.expense, props.members))
 const errorMessage = ref('')
@@ -149,7 +151,7 @@ async function submit(event) {
 
 	&__line {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 		gap: calc(var(--default-grid-baseline) * 2);
 		align-items: end;
 	}

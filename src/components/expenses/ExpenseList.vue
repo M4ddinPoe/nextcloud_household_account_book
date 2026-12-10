@@ -31,9 +31,14 @@
 						{{ t(APP_ID, 'Amount') }}
 					</th>
 					<th scope="col" class="expense-table__actions">
-						<IconButton v-if="canAddExpenses && !isAdding" :label="t(APP_ID, 'Add expense')" @click="isAdding = true">
-							<IconPlus :size="20" />
-						</IconButton>
+						<div v-if="canAddExpenses && !isAdding" class="expense-list__add-actions">
+							<IconButton :label="t(APP_ID, 'Capture receipt')" @click="isCapturingReceipt = true">
+								<IconReceiptText :size="20" />
+							</IconButton>
+							<IconButton :label="t(APP_ID, 'Add expense')" @click="isAdding = true">
+								<IconPlus :size="20" />
+							</IconButton>
+						</div>
 					</th>
 				</tr>
 			</thead>
@@ -67,6 +72,13 @@
 					:removeExpense="removeExpense" />
 			</tbody>
 		</table>
+		<ReceiptDialog
+			v-if="isCapturingReceipt"
+			:members="members"
+			:categories="categories"
+			:membership="membership"
+			:saveExpense="(values) => saveExpense(null, values)"
+			@close="isCapturingReceipt = false" />
 	</section>
 </template>
 
@@ -74,7 +86,9 @@
 import { t } from '@nextcloud/l10n'
 import { computed, ref } from 'vue'
 import IconPlus from 'vue-material-design-icons/Plus.vue'
+import IconReceiptText from 'vue-material-design-icons/ReceiptText.vue'
 import IconButton from '../IconButton.vue'
+import ReceiptDialog from '../receipts/ReceiptDialog.vue'
 import ExpenseForm from './ExpenseForm.vue'
 import ExpenseRow from './ExpenseRow.vue'
 import { APP_ID } from '../../appId.js'
@@ -92,6 +106,7 @@ const props = defineProps({
 })
 
 const isAdding = ref(false)
+const isCapturingReceipt = ref(false)
 const newExpenseFormKey = ref(0)
 
 const totalCents = computed(() => props.expenses.reduce((sum, expense) => sum + expense.amountCents, 0))
@@ -107,6 +122,12 @@ const canAddExpenses = computed(() => assignableMembers(props.membership, props.
 	&__heading {
 		display: flex;
 		justify-content: space-between;
+	}
+
+	&__add-actions {
+		display: flex;
+		gap: var(--default-grid-baseline);
+		width: max-content;
 	}
 }
 
