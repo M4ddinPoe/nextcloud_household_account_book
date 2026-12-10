@@ -30,8 +30,9 @@ async function readReceipt(state, loadImage) {
 	try {
 		const image = await prepareReceiptImage(await loadImage())
 		state.imageUrl.value = URL.createObjectURL(image)
-		const { date, amountCents, merchant } = await recognizeReceipt(image)
+		const { fields: { date, amountCents, merchant }, reader } = await recognizeReceipt(image)
 		state.suggestion.value = { title: merchant ?? '', amountCents, date }
+		state.reader.value = reader
 		state.hasReadNothing.value = date === null && amountCents === null
 		state.step.value = STEP_REVIEW
 	} catch (error) {
@@ -48,6 +49,7 @@ export function useReceiptReading() {
 		step: ref(STEP_CHOOSE),
 		imageUrl: ref(''),
 		suggestion: ref(null),
+		reader: ref(null),
 		hasReadNothing: ref(false),
 		errorMessage: ref(''),
 	}

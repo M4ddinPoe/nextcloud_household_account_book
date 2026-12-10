@@ -5,8 +5,15 @@ import { readReceiptText } from './tesseractReceiptReader.js'
 export const POLL_INTERVAL_MS = 2000
 export const SERVER_TIMEOUT_MS = 2 * 60 * 1000
 
+export const READER_SERVER = 'server'
+export const READER_BROWSER = 'browser'
+export const READER_NONE = 'none'
+export const SERVER_UNAVAILABLE = 'unavailable'
+export const SERVER_FAILED = 'failed'
+
 const STATUS_DONE = 'done'
 const STATUS_PENDING = 'pending'
+const NO_FIELDS = { date: null, amountCents: null, merchant: null }
 
 /**
  * @param {number} milliseconds time to wait
@@ -16,18 +23,20 @@ function wait(milliseconds) {
 }
 
 /**
- * @param {{date: string|null, amountCents: number|null}} fields values read by the server
- * @return {object|null} the values, null if neither date nor amount could be read
+ * @param {{status: string, fields?: object, text?: string, provider?: string}} recognition finished recognition
+ * @return {{fields: object, provider: string|null}|null} read values and provider, null without date and amount
  */
-function usableFields(fields) {
-	return fields.date === null && fields.amountCents === null ? null : fields
+function serverResult(recognition) {
+	const fields = recognition.fields ?? parseReceiptText(recognition.text ?? '')
+	const isUsable = recognition.status === STATUS_DONE && (fields.date !== null || fields.amountCents !== null)
+	return isUsable ? { fields, provider: recognition.provider ?? null } : null
 }
 
 /**
  * Waits for the AI of Nextcloud; gives up after SERVER_TIMEOUT_MS.
  *
  * @param {Blob} image photo of the receipt
- * @return {Promise<object|null>} read values, null if the server read neither date nor amount
+ * @return {Promise<object|null>} result of serverResult, null if the server gave no usable result in time
  */
 async function recognizeOnServer(image) {
 	const recognitionId = await startServerRecognition(image)
@@ -35,7 +44,7 @@ async function recognizeOnServer(image) {
 		await wait(POLL_INTERVAL_MS)
 		const recognition = await fetchServerRecognition(recognitionId)
 		if (recognition.status !== STATUS_PENDING) {
-			return recognition.status === STATUS_DONE ? usableFields(recognition.fields ?? parseReceiptText(recognition.text ?? '')) : null
+			return serverResult(recognition)
 		}
 	}
 	return null
@@ -43,13 +52,17 @@ async function recognizeOnServer(image) {
 
 /**
  * @param {Blob} image photo of the receipt
- * @return {Promise<object|null>} read values, null if the server has no AI or failed
+ * @return {Promise<{result?: object, reason?: string}>} the server result, or why there is none
  */
 async function tryServer(image) {
 	try {
-		return await fetchServerRecognitionAvailability() ? await recognizeOnServer(image) : null
+		if (!await fetchServerRecognitionAvailability()) {
+			return { reason: SERVER_UNAVAILABLE }
+		}
+		const result = await recognizeOnServer(image)
+		return result ? { result } : { reason: SERVER_FAILED }
 	} catch {
-		return null
+		return { reason: SERVER_FAILED }
 	}
 }
 
@@ -57,16 +70,18 @@ async function tryServer(image) {
  * Reads date, total and shop of a receipt: with the AI of Nextcloud if one is set up, otherwise in the browser.
  *
  * @param {Blob} image photo of the receipt
- * @return {Promise<{date: string|null, amountCents: number|null, merchant: string|null}>} read values, null if not found
+ * @return {Promise<{fields: {date: string|null, amountCents: number|null, merchant: string|null}, reader: object}>}
+ *     read values, null if not found, and who read them: READER_SERVER with the provider name, or READER_BROWSER
+ *     or READER_NONE with the reason why the server did not read them
  */
 export async function recognizeReceipt(image) {
-	const serverFields = await tryServer(image)
-	if (serverFields) {
-		return serverFields
+	const { result, reason } = await tryServer(image)
+	if (result) {
+		return { fields: result.fields, reader: { kind: READER_SERVER, provider: result.provider } }
 	}
 	try {
-		return parseReceiptText(await readReceiptText(image))
+		return { fields: parseReceiptText(await readReceiptText(image)), reader: { kind: READER_BROWSER, reason } }
 	} catch {
-		return { date: null, amountCents: null, merchant: null }
+		return { fields: NO_FIELDS, reader: { kind: READER_NONE, reason } }
 	}
 }

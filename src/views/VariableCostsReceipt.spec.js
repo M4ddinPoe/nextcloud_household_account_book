@@ -49,7 +49,7 @@ describe('VariableCostsView capturing receipts', () => {
 	})
 
 	it('suggests the read values next to the receipt and creates the checked expense', async () => {
-		recognizeReceipt.mockResolvedValue({ date: '2026-12-05', amountCents: 1234, merchant: 'Bakery' })
+		recognizeReceipt.mockResolvedValue({ fields: { date: '2026-12-05', amountCents: 1234, merchant: 'Bakery' }, reader: { kind: 'server', provider: 'MistralAI' } })
 		createExpense.mockResolvedValue({ id: 3, title: 'Bakery', amountCents: 1234, categoryId: null, date: '2026-12-05', payerMemberId: 2, splitMode: 'equal', shares: equalShares })
 		const dialog = await openReceiptDialog()
 
@@ -57,11 +57,12 @@ describe('VariableCostsView capturing receipts', () => {
 		await flushPromises()
 
 		expect(recognizeReceipt).toHaveBeenCalledWith(preparedImage)
-		expect(document.body.querySelector('.receipt-dialog__image').getAttribute('src')).toBe('blob:receipt')
+		expect(document.body.querySelector('.receipt-image-viewer__image').getAttribute('src')).toBe('blob:receipt')
 		const form = dialog.findComponent(ExpenseForm)
 		const [titleInput, amountInput] = form.findAll('input')
 		expect(titleInput.element.value).toBe('Bakery')
 		expect(amountInput.element.value).toBe('12,34')
+		expect(document.body.textContent).toContain('Read by the AI of Nextcloud (MistralAI).')
 
 		await form.find('form').trigger('submit')
 		await flushPromises()
@@ -71,25 +72,27 @@ describe('VariableCostsView capturing receipts', () => {
 	})
 
 	it('asks to enter the values when nothing could be read', async () => {
-		recognizeReceipt.mockResolvedValue({ date: null, amountCents: null, merchant: null })
+		recognizeReceipt.mockResolvedValue({ fields: { date: null, amountCents: null, merchant: null }, reader: { kind: 'none', reason: 'failed' } })
 		const dialog = await openReceiptDialog()
 
 		dialog.findComponent(ReceiptSourceChooser).vm.$emit('uploaded', photo)
 		await flushPromises()
 
 		expect(document.body.textContent).toContain('Date and amount could not be read.')
+		expect(document.body.textContent).toContain('Neither the AI of Nextcloud nor the text recognition in the browser could read the receipt.')
 		expect(dialog.findComponent(ExpenseForm).findAll('input')[1].element.value).toBe('')
 	})
 
 	it('reads an image chosen in the Nextcloud files', async () => {
 		fetchNextcloudFile.mockResolvedValue(photo)
-		recognizeReceipt.mockResolvedValue({ date: null, amountCents: 500, merchant: null })
+		recognizeReceipt.mockResolvedValue({ fields: { date: null, amountCents: 500, merchant: null }, reader: { kind: 'browser', reason: 'unavailable' } })
 		const dialog = await openReceiptDialog()
 
 		dialog.findComponent(ReceiptSourceChooser).vm.$emit('picked', '/Receipts/bakery.jpg')
 		await flushPromises()
 
 		expect(fetchNextcloudFile).toHaveBeenCalledWith('/Receipts/bakery.jpg')
+		expect(document.body.textContent).toContain('Read in the browser with tesseract.js, because no AI for reading receipts is set up in Nextcloud.')
 		expect(prepareReceiptImage).toHaveBeenCalledWith(photo)
 		expect(dialog.findComponent(ExpenseForm).exists()).toBe(true)
 	})

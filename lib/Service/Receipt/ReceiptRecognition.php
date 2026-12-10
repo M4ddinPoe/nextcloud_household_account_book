@@ -8,6 +8,7 @@ use JsonSerializable;
 
 /**
  * State of a receipt recognition: still pending, failed, or done with either read values or the raw text.
+ * Once done, it names the AI provider that read the receipt, if Nextcloud tells it.
  */
 final class ReceiptRecognition implements JsonSerializable {
 	public const STATUS_PENDING = 'pending';
@@ -18,6 +19,7 @@ final class ReceiptRecognition implements JsonSerializable {
 		public readonly string $status,
 		public readonly ?ReceiptFields $fields = null,
 		public readonly ?string $text = null,
+		public readonly ?string $provider = null,
 	) {
 	}
 
@@ -29,12 +31,12 @@ final class ReceiptRecognition implements JsonSerializable {
 		return new self(self::STATUS_FAILED);
 	}
 
-	public static function withFields(ReceiptFields $fields): self {
-		return new self(self::STATUS_DONE, $fields);
+	public static function withFields(ReceiptFields $fields, ?string $provider = null): self {
+		return new self(self::STATUS_DONE, $fields, null, $provider);
 	}
 
-	public static function withText(string $text): self {
-		return new self(self::STATUS_DONE, null, $text);
+	public static function withText(string $text, ?string $provider = null): self {
+		return new self(self::STATUS_DONE, null, $text, $provider);
 	}
 
 	public function isFinished(): bool {
@@ -42,7 +44,7 @@ final class ReceiptRecognition implements JsonSerializable {
 	}
 
 	/**
-	 * @return array{status: string, fields?: ReceiptFields, text?: string}
+	 * @return array{status: string, fields?: ReceiptFields, text?: string, provider?: string}
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
@@ -52,6 +54,9 @@ final class ReceiptRecognition implements JsonSerializable {
 		}
 		if ($this->text !== null) {
 			$json['text'] = $this->text;
+		}
+		if ($this->provider !== null) {
+			$json['provider'] = $this->provider;
 		}
 		return $json;
 	}

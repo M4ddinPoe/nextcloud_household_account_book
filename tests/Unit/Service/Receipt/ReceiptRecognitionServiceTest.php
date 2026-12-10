@@ -14,6 +14,7 @@ use OCA\HouseholdAccountBook\Service\Receipt\TemporaryReceiptFiles;
 use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesTranslatingL10n;
 use OCP\TaskProcessing\Exception\PreConditionNotMetException;
 use OCP\TaskProcessing\IManager;
+use OCP\TaskProcessing\IProvider;
 use OCP\TaskProcessing\Task;
 use OCP\TaskProcessing\TaskTypes\AnalyzeImages;
 use OCP\TaskProcessing\TaskTypes\ImageToTextOpticalCharacterRecognition;
@@ -82,6 +83,7 @@ class ReceiptRecognitionServiceTest extends TestCase {
 	}
 
 	public function testReturnsTheReadValuesAndCleansUpWhenTheAnalysisIsDone(): void {
+		$this->usePreferredProvider('MistralAI');
 		$task = $this->task(AnalyzeImages::ID, Task::STATUS_SUCCESSFUL, ['output' => '{"date": "2026-12-05", "total": "9.99", "merchant": "Bakery"}']);
 		$this->manager->method('getUserTask')->with(7, 'alice')->willReturn($task);
 		$this->temporaryFiles->expects($this->once())->method('delete')->with('alice', [42]);
@@ -89,20 +91,29 @@ class ReceiptRecognitionServiceTest extends TestCase {
 
 		$result = json_decode((string)json_encode($this->service->result('alice', 7)), true);
 
-		$this->assertSame(['status' => 'done', 'fields' => ['date' => '2026-12-05', 'amountCents' => 999, 'merchant' => 'Bakery']], $result);
+		$this->assertSame(['status' => 'done', 'fields' => ['date' => '2026-12-05', 'amountCents' => 999, 'merchant' => 'Bakery'], 'provider' => 'MistralAI'], $result);
+	}
+
+	public function testLeavesOutTheProviderWhenNextcloudCannotNameIt(): void {
+		$this->manager->method('getPreferredProvider')->willThrowException(new \OCP\TaskProcessing\Exception\Exception());
+		$this->manager->method('getUserTask')->willReturn($this->task(AnalyzeImages::ID, Task::STATUS_SUCCESSFUL, ['output' => '{"total": "1.00"}']));
+
+		$this->assertArrayNotHasKey('provider', $this->service->result('alice', 7)->jsonSerialize());
 	}
 
 	public function testReturnsAnAnalysisAnswerWithoutUsableJsonAsText(): void {
+		$this->usePreferredProvider('MistralAI');
 		$answer = "KIOSK AM PARK\nZu zahlen 4,10 EUR\n28.11.2026";
 		$this->manager->method('getUserTask')->willReturn($this->task(AnalyzeImages::ID, Task::STATUS_SUCCESSFUL, ['output' => $answer]));
 
-		$this->assertSame(['status' => 'done', 'text' => $answer], $this->service->result('alice', 7)->jsonSerialize());
+		$this->assertSame(['status' => 'done', 'text' => $answer, 'provider' => 'MistralAI'], $this->service->result('alice', 7)->jsonSerialize());
 	}
 
 	public function testReturnsTheTextOfATextRecognition(): void {
+		$this->usePreferredProvider('LocalAI');
 		$this->manager->method('getUserTask')->willReturn($this->task(ImageToTextOpticalCharacterRecognition::ID, Task::STATUS_SUCCESSFUL, ['output' => ['BAKERY', 'SUM 9,99']]));
 
-		$this->assertSame(['status' => 'done', 'text' => "BAKERY\nSUM 9,99"], $this->service->result('alice', 7)->jsonSerialize());
+		$this->assertSame(['status' => 'done', 'text' => "BAKERY\nSUM 9,99", 'provider' => 'LocalAI'], $this->service->result('alice', 7)->jsonSerialize());
 	}
 
 	public function testReportsFailedTasks(): void {
@@ -117,6 +128,12 @@ class ReceiptRecognitionServiceTest extends TestCase {
 		$this->expectException(NotFoundException::class);
 
 		$this->service->result('alice', 7);
+	}
+
+	private function usePreferredProvider(string $name): void {
+		$provider = $this->createMock(IProvider::class);
+		$provider->method('getName')->willReturn($name);
+		$this->manager->method('getPreferredProvider')->willReturn($provider);
 	}
 
 	/**

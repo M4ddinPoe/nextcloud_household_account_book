@@ -13,12 +13,13 @@
 			<span>{{ t(APP_ID, 'Reading the receipt …') }}</span>
 		</div>
 		<div v-else class="receipt-dialog__review">
-			<img class="receipt-dialog__image" :src="imageUrl" :alt="t(APP_ID, 'Receipt')">
+			<ReceiptImageViewer class="receipt-dialog__image" :src="imageUrl" />
 			<div class="receipt-dialog__form">
 				<NcNoteCard
 					v-if="hasReadNothing"
 					type="warning"
 					:text="t(APP_ID, 'Date and amount could not be read. Please enter them from the receipt.')" />
+				<ReceiptReaderNote :reader="reader" />
 				<ExpenseForm
 					:suggestion="suggestion"
 					:members="members"
@@ -37,6 +38,8 @@ import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import ExpenseForm from '../expenses/ExpenseForm.vue'
+import ReceiptImageViewer from './ReceiptImageViewer.vue'
+import ReceiptReaderNote from './ReceiptReaderNote.vue'
 import ReceiptSourceChooser from './ReceiptSourceChooser.vue'
 import { APP_ID } from '../../appId.js'
 import { STEP_CHOOSE, STEP_READING, STEP_REVIEW, useReceiptReading } from './useReceiptReading.js'
@@ -50,7 +53,7 @@ defineProps({
 
 const emit = defineEmits(['close'])
 
-const { step, imageUrl, suggestion, hasReadNothing, errorMessage, readUploadedImage, readNextcloudImage } = useReceiptReading()
+const { step, imageUrl, suggestion, reader, hasReadNothing, errorMessage, readUploadedImage, readNextcloudImage } = useReceiptReading()
 </script>
 
 <style scoped lang="scss">
@@ -72,10 +75,6 @@ const { step, imageUrl, suggestion, hasReadNothing, errorMessage, readUploadedIm
 	&__image {
 		flex: 1 1 240px;
 		min-width: 0;
-		max-height: 70vh;
-		object-fit: contain;
-		border: 1px solid var(--color-border);
-		border-radius: var(--border-radius-large);
 	}
 
 	&__form {

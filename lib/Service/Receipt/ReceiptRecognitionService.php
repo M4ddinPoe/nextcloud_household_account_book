@@ -96,17 +96,31 @@ class ReceiptRecognitionService {
 	 */
 	private function finishedRecognition(array $output, ReceiptTaskKind $kind): ReceiptRecognition {
 		$answer = $output['output'] ?? null;
+		$provider = $this->providerName($kind);
 		if ($kind === ReceiptTaskKind::ImageAnalysis) {
-			return is_string($answer) ? $this->analysisRecognition($answer) : ReceiptRecognition::failed();
+			return is_string($answer) ? $this->analysisRecognition($answer, $provider) : ReceiptRecognition::failed();
 		}
-		return is_array($answer) ? ReceiptRecognition::withText(implode("\n", array_filter($answer, is_string(...)))) : ReceiptRecognition::failed();
+		return is_array($answer)
+			? ReceiptRecognition::withText(implode("\n", array_filter($answer, is_string(...))), $provider)
+			: ReceiptRecognition::failed();
 	}
 
 	/**
 	 * Answers without usable JSON are passed on as text, so the browser can still read date and total from them.
 	 */
-	private function analysisRecognition(string $answer): ReceiptRecognition {
+	private function analysisRecognition(string $answer, ?string $provider): ReceiptRecognition {
 		$fields = $this->answerParser->parse($answer);
-		return $fields === null ? ReceiptRecognition::withText($answer) : ReceiptRecognition::withFields($fields);
+		return $fields === null ? ReceiptRecognition::withText($answer, $provider) : ReceiptRecognition::withFields($fields, $provider);
+	}
+
+	/**
+	 * The provider Nextcloud prefers for the task type; Nextcloud does not tell which one ran the task.
+	 */
+	private function providerName(ReceiptTaskKind $kind): ?string {
+		try {
+			return $this->taskProcessingManager->getPreferredProvider($kind->value)->getName();
+		} catch (TaskProcessingException) {
+			return null;
+		}
 	}
 }
