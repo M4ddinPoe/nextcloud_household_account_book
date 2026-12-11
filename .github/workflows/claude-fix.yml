@@ -1,0 +1,40 @@
+name: Claude Fix
+
+on:
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  fix:
+    if: >
+      github.event.review.state == 'changes_requested' &&
+      startsWith(github.event.review.user.login, 'vibe-reviewer')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Du arbeitest an PR #${{ github.event.pull_request.number }} in ${{ github.repository }}.
+            Der Reviewer hat folgende Änderungen angefordert:
+
+            ${{ github.event.review.body }}
+
+            Setze jeden Punkt um. Wenn du einen Punkt für falsch hältst, setze ihn
+            nicht um, sondern begründe das kurz im PR-Kommentar.
+            Führe vorhandene Tests aus. Committe die Änderungen auf den aktuellen
+            Branch und pushe. Schreibe abschließend einen kurzen PR-Kommentar,
+            was du geändert hast.
+          claude_args: >-
+            --max-turns 30
+            --allowedTools "Bash(git:*),Bash(npm test:*),Edit,Read,Write"

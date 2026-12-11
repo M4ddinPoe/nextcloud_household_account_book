@@ -146,3 +146,8 @@ npm run lint:fix            # ESLint-Fehler automatisch korrigieren
 npm run dev                 # Frontend im Watch-Modus bauen
 npm run l10n:build          # Übersetzungsdateien aus l10n/de.json erzeugen
 ```
+## Git-Workflow
+- Neue Features immer auf eigenem Branch `feature/<kurzname>`, nie direkt auf main.
+- Nach Fertigstellung: Tests ausführen, committen, pushen und mit
+  `gh pr create --fill` einen Pull Request öffnen.
+- Nicht selbst mergen – das Review läuft automatisch.
