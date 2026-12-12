@@ -8,6 +8,7 @@ use OCA\HouseholdAccountBook\Db\ExpenseSplitMode;
 use OCA\HouseholdAccountBook\Exception\InvalidExpenseException;
 use OCA\HouseholdAccountBook\Service\ExpenseInputParser;
 use OCA\HouseholdAccountBook\Service\ExpenseShareInput;
+use OCA\HouseholdAccountBook\Service\ShareInputParser;
 use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesTranslatingL10n;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -18,7 +19,7 @@ class ExpenseInputParserTest extends TestCase {
 	private ExpenseInputParser $parser;
 
 	protected function setUp(): void {
-		$this->parser = new ExpenseInputParser($this->createTranslatingL10n());
+		$this->parser = new ExpenseInputParser(new ShareInputParser($this->createTranslatingL10n()), $this->createTranslatingL10n());
 	}
 
 	public function testParsesExpenseWithPercentages(): void {

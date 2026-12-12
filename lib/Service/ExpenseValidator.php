@@ -24,7 +24,7 @@ class ExpenseValidator {
 	public function validate(int $projectId, ExpenseInput $input): void {
 		$this->validateTitleAndAmount($input);
 		$this->validateReferences($projectId, $input);
-		$this->shareValidator->validate($projectId, $input);
+		$this->shareValidator->validate($projectId, $input->splitMode, $input->shares);
 	}
 
 	private function validateTitleAndAmount(ExpenseInput $input): void {

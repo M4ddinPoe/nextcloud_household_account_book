@@ -10,7 +10,7 @@ use OCA\HouseholdAccountBook\Exception\InvalidExpenseException;
 use OCP\IL10N;
 
 /**
- * Checks who shares an expense: at least one distinct member of the project and,
+ * Checks who shares a variable or fixed expense: at least one distinct member of the project and,
  * for an unequal split, positive parts that add up to exactly 100 %.
  */
 class ExpenseShareValidator {
@@ -22,10 +22,13 @@ class ExpenseShareValidator {
 	) {
 	}
 
-	public function validate(int $projectId, ExpenseInput $input): void {
-		$this->validateParticipants($projectId, $input->shares);
-		if ($input->splitMode === ExpenseSplitMode::Percentage) {
-			$this->validatePercentages($input->shares);
+	/**
+	 * @param list<ExpenseShareInput> $shares
+	 */
+	public function validate(int $projectId, ExpenseSplitMode $splitMode, array $shares): void {
+		$this->validateParticipants($projectId, $shares);
+		if ($splitMode === ExpenseSplitMode::Percentage) {
+			$this->validatePercentages($shares);
 		}
 	}
 

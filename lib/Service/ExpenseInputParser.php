@@ -15,6 +15,7 @@ use OCP\IL10N;
  */
 class ExpenseInputParser {
 	public function __construct(
+		private ShareInputParser $shareParser,
 		private IL10N $l10n,
 	) {
 	}
@@ -27,7 +28,7 @@ class ExpenseInputParser {
 		if ($mode === null) {
 			throw new InvalidExpenseException($this->l10n->t('Unknown split mode: %s', [$splitMode]));
 		}
-		return new ExpenseInput(trim($title), $amountCents, $categoryId, $this->parseDate($date), $payerMemberId, $mode, $this->parseShares($shares, $mode));
+		return new ExpenseInput(trim($title), $amountCents, $categoryId, $this->parseDate($date), $payerMemberId, $mode, $this->shareParser->parse($shares, $mode));
 	}
 
 	private function parseDate(string $date): DateTimeImmutable {
@@ -36,22 +37,5 @@ class ExpenseInputParser {
 			throw new InvalidExpenseException($this->l10n->t('Please enter a valid date.'));
 		}
 		return $parsedDate;
-	}
-
-	/**
-	 * @param array<array-key, mixed> $shares
-	 * @return list<ExpenseShareInput>
-	 */
-	private function parseShares(array $shares, ExpenseSplitMode $mode): array {
-		return array_values(array_map(fn (mixed $share) => $this->parseShare($share, $mode), $shares));
-	}
-
-	private function parseShare(mixed $share, ExpenseSplitMode $mode): ExpenseShareInput {
-		$memberId = is_array($share) ? ($share['memberId'] ?? null) : null;
-		$basisPoints = is_array($share) ? ($share['basisPoints'] ?? null) : null;
-		if (!is_int($memberId) || ($basisPoints !== null && !is_int($basisPoints))) {
-			throw new InvalidExpenseException($this->l10n->t('The participants of the expense are invalid.'));
-		}
-		return new ExpenseShareInput($memberId, $mode === ExpenseSplitMode::Percentage ? $basisPoints : null);
 	}
 }
