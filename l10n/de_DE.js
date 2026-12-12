@@ -145,6 +145,7 @@ OC.L10N.register(
 		"Paid by": "Bezahlt von",
 		"Party": "Party",
 		"Per member": "Pro Mitglied",
+		"Percentage": "Anteil in %",
 		"Percentage of {name}": "Anteil von {name} in %",
 		"Period": "Zeitraum",
 		"Pie chart of the fixed costs by category": "Kreisdiagramm der Fixkosten nach Kategorie",

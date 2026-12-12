@@ -16,7 +16,8 @@
 					v-if="draft.isUnequal && participant.isSelected"
 					class="share-editor__percent"
 					:modelValue="participant.percentText"
-					:label="t(APP_ID, 'Percentage of {name}', { name: participant.name })"
+					:label="t(APP_ID, 'Percentage')"
+					:aria-label="t(APP_ID, 'Percentage of {name}', { name: participant.name })"
 					inputmode="decimal"
 					@update:modelValue="(percentText) => changeParticipant(participant.memberId, { percentText })" />
 				<span v-if="participant.isSelected" class="share-editor__amount">
