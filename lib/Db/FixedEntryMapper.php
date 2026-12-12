@@ -31,6 +31,15 @@ class FixedEntryMapper extends QBMapper {
 		return $this->findEntities($query);
 	}
 
+	/**
+	 * @return list<FixedEntry>
+	 */
+	public function findAllOfAllProjects(): array {
+		$query = $this->db->getQueryBuilder();
+		$query->select('*')->from(self::TABLE_NAME)->orderBy('id');
+		return $this->findEntities($query);
+	}
+
 	public function findInProject(int $entryId, int $projectId): ?FixedEntry {
 		$query = $this->db->getQueryBuilder();
 		$query->select('*')

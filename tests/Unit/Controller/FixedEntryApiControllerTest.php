@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace OCA\HouseholdAccountBook\Tests\Unit\Controller;
 
 use OCA\HouseholdAccountBook\Controller\FixedEntryApiController;
+use OCA\HouseholdAccountBook\Db\ExpenseSplitMode;
 use OCA\HouseholdAccountBook\Db\FixedEntry;
 use OCA\HouseholdAccountBook\Db\FixedEntryType;
 use OCA\HouseholdAccountBook\Exception\AccessDeniedException;
 use OCA\HouseholdAccountBook\Exception\NotFoundException;
+use OCA\HouseholdAccountBook\Service\ExpenseShareInput;
+use OCA\HouseholdAccountBook\Service\FixedEntryDetails;
 use OCA\HouseholdAccountBook\Service\FixedEntryInput;
 use OCA\HouseholdAccountBook\Service\FixedEntryInputParser;
 use OCA\HouseholdAccountBook\Service\FixedEntryService;
+use OCA\HouseholdAccountBook\Service\ShareInputParser;
 use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesTranslatingL10n;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -32,20 +36,20 @@ class FixedEntryApiControllerTest extends TestCase {
 		$user->method('getUID')->willReturn('alice');
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
-		$this->controller = new FixedEntryApiController($this->createMock(IRequest::class), $this->fixedEntryService, new FixedEntryInputParser($this->createTranslatingL10n()), $userSession);
+		$this->controller = new FixedEntryApiController($this->createMock(IRequest::class), $this->fixedEntryService, new FixedEntryInputParser(new ShareInputParser($this->createTranslatingL10n()), $this->createTranslatingL10n()), $userSession);
 	}
 
 	public function testCreatePassesParsedInputToService(): void {
-		$entry = new FixedEntry();
+		$details = new FixedEntryDetails(new FixedEntry(), []);
 		$this->fixedEntryService->expects($this->once())
 			->method('create')
-			->with(5, 'alice', new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, null, 3))
-			->willReturn($entry);
+			->with(5, 'alice', new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, 1, 3, ExpenseSplitMode::Equal, [new ExpenseShareInput(1), new ExpenseShareInput(2)]))
+			->willReturn($details);
 
-		$response = $this->controller->create(5, 'Rent', 95000, 'monthly_expense', null, 3);
+		$response = $this->controller->create(5, 'Rent', 95000, 'monthly_expense', 1, 3, 'equal', [['memberId' => 1], ['memberId' => 2]]);
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame($entry, $response->getData());
+		$this->assertSame($details, $response->getData());
 	}
 
 	public function testCreateReturnsBadRequestForUnknownType(): void {

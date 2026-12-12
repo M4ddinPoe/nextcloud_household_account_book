@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Service;
 
-use Closure;
 use OCA\HouseholdAccountBook\Db\Expense;
 use OCA\HouseholdAccountBook\Db\ExpenseMapper;
 use OCA\HouseholdAccountBook\Db\ExpenseShare;
@@ -19,6 +18,8 @@ use OCP\IL10N;
  * other members only the expenses they paid themselves.
  */
 class ExpenseService {
+	use RunsInTransaction;
+
 	public function __construct(
 		private ExpenseMapper $expenseMapper,
 		private ExpenseShareMapper $shareMapper,
@@ -108,22 +109,5 @@ class ExpenseService {
 			),
 			$input->shares,
 		);
-	}
-
-	/**
-	 * @template T
-	 * @param Closure(): T $action
-	 * @return T
-	 */
-	private function inTransaction(Closure $action): mixed {
-		$this->db->beginTransaction();
-		try {
-			$result = $action();
-			$this->db->commit();
-			return $result;
-		} catch (\Throwable $exception) {
-			$this->db->rollBack();
-			throw $exception;
-		}
 	}
 }

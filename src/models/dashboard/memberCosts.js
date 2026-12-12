@@ -1,4 +1,5 @@
 import { shareCentsOf } from '../expenseShares.js'
+import { portionsOf } from '../fixedEntryPortions.js'
 import { monthlyTotals } from '../summary.js'
 import { monthOf } from './months.js'
 
@@ -13,10 +14,10 @@ export function memberKey(memberId) {
 }
 
 /**
- * Current monthly fixed expenses per member plus one row for entries shared by the whole household.
+ * Current monthly fixed expenses per member by their shares, plus one row for expenses of the whole household.
  * Fixed entries have no history, so every month shows today's amounts.
  *
- * @param {Array<{memberId: number|null, type: string, amountCents: number}>} entries fixed entries
+ * @param {Array<object>} entries fixed entries from the API
  * @param {Array<{id: number}>} members members of the household account book
  * @return {Array<{key: string, memberId: number|null, cents: number}>} rows in member order, the shared row last
  */
@@ -24,9 +25,9 @@ export function fixedCostsPerMember(entries, members) {
 	const rows = members.map((member) => ({
 		key: memberKey(member.id),
 		memberId: member.id,
-		cents: monthlyTotals(entries.filter((entry) => entry.memberId === member.id)).expenseCents,
+		cents: monthlyTotals(portionsOf(entries, member.id)).expenseCents,
 	}))
-	rows.push({ key: SHARED_KEY, memberId: null, cents: monthlyTotals(entries.filter((entry) => entry.memberId === null)).expenseCents })
+	rows.push({ key: SHARED_KEY, memberId: null, cents: monthlyTotals(portionsOf(entries, null)).expenseCents })
 	return rows
 }
 

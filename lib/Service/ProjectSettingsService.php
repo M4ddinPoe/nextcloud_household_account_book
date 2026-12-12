@@ -21,6 +21,7 @@ class ProjectSettingsService {
 		private ProjectMapper $projectMapper,
 		private MemberMapper $memberMapper,
 		private FixedEntryMapper $fixedEntryMapper,
+		private FixedEntryShareRemoval $fixedEntryShareRemoval,
 		private MemberResolver $memberResolver,
 		private ExpenseInvolvement $expenseInvolvement,
 		private ProjectTitleValidator $titleValidator,
@@ -46,7 +47,8 @@ class ProjectSettingsService {
 	}
 
 	/**
-	 * Removes a member; the member's fixed entries remain as entries of the whole household.
+	 * Removes a member; the member's fixed entries remain as entries of the whole household
+	 * and the fixed expenses the member shared are borne by the other participants.
 	 * Members who paid or share variable expenses cannot be removed.
 	 */
 	public function removeMember(int $projectId, string $userId, int $memberId): Member {
@@ -64,6 +66,7 @@ class ProjectSettingsService {
 		$this->db->beginTransaction();
 		try {
 			$this->fixedEntryMapper->unassignMember($projectId, $memberId);
+			$this->fixedEntryShareRemoval->removeMember($projectId, $memberId);
 			$this->memberMapper->delete($member);
 			$this->db->commit();
 			return $member;

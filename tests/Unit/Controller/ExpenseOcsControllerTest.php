@@ -13,6 +13,7 @@ use OCA\HouseholdAccountBook\Service\ExpenseDetails;
 use OCA\HouseholdAccountBook\Service\ExpenseInput;
 use OCA\HouseholdAccountBook\Service\ExpenseInputParser;
 use OCA\HouseholdAccountBook\Service\ExpenseService;
+use OCA\HouseholdAccountBook\Service\ShareInputParser;
 use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesTranslatingL10n;
 use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesUserSession;
 use OCP\AppFramework\Http;
@@ -34,7 +35,7 @@ class ExpenseOcsControllerTest extends TestCase {
 		$this->controller = new ExpenseOcsController(
 			$this->createMock(IRequest::class),
 			$this->expenseService,
-			new ExpenseInputParser($this->createTranslatingL10n()),
+			new ExpenseInputParser(new ShareInputParser($this->createTranslatingL10n()), $this->createTranslatingL10n()),
 			$this->createUserSessionFor('alice'),
 		);
 	}

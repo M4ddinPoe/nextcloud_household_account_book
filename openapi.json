@@ -116,18 +116,20 @@
                 "type": "object",
                 "required": [
                     "id",
-                    "memberId",
+                    "payerMemberId",
                     "type",
                     "title",
                     "amountCents",
-                    "categoryId"
+                    "categoryId",
+                    "splitMode",
+                    "shares"
                 ],
                 "properties": {
                     "id": {
                         "type": "integer",
                         "format": "int64"
                     },
-                    "memberId": {
+                    "payerMemberId": {
                         "type": "integer",
                         "format": "int64",
                         "nullable": true
@@ -146,6 +148,16 @@
                         "type": "integer",
                         "format": "int64",
                         "nullable": true
+                    },
+                    "splitMode": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "shares": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ExpenseShare"
+                        }
                     }
                 }
             },
@@ -2094,7 +2106,7 @@
             "post": {
                 "operationId": "fixed_entry_ocs-create",
                 "summary": "Create a fixed income or expense",
-                "description": "Members other than the admin can only create entries assigned to themselves.",
+                "description": "Members other than the admin can only create entries they pay or receive themselves. Expenses are shared like variable expenses, income is not shared.",
                 "tags": [
                     "fixed_entry_ocs"
                 ],
@@ -2129,12 +2141,12 @@
                                         "default": "",
                                         "description": "One of \"income\", \"monthly_expense\", \"quarterly_expense\", \"yearly_expense\""
                                     },
-                                    "memberId": {
+                                    "payerMemberId": {
                                         "type": "integer",
                                         "format": "int64",
                                         "nullable": true,
                                         "default": null,
-                                        "description": "Member the entry belongs to, or null for a shared entry"
+                                        "description": "Member who pays the expense or receives the income, or null for the whole household"
                                     },
                                     "categoryId": {
                                         "type": "integer",
@@ -2142,6 +2154,33 @@
                                         "nullable": true,
                                         "default": null,
                                         "description": "Category of the entry, or null for none"
+                                    },
+                                    "splitMode": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "Expenses only: \"equal\" to split evenly or \"percentage\" to split by basisPoints; ignored for income"
+                                    },
+                                    "shares": {
+                                        "type": "array",
+                                        "default": [],
+                                        "description": "Expenses only: members who share the expense; basisPoints (10000 = 100 %) only for split mode \"percentage\", adding up to 10000",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "memberId"
+                                            ],
+                                            "properties": {
+                                                "memberId": {
+                                                    "type": "integer",
+                                                    "format": "int64"
+                                                },
+                                                "basisPoints": {
+                                                    "type": "integer",
+                                                    "format": "int64"
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -2320,7 +2359,7 @@
             "put": {
                 "operationId": "fixed_entry_ocs-update",
                 "summary": "Change a fixed income or expense",
-                "description": "Members other than the admin can only change their own entries.",
+                "description": "Members other than the admin can only change entries they pay or receive themselves.",
                 "tags": [
                     "fixed_entry_ocs"
                 ],
@@ -2355,12 +2394,12 @@
                                         "default": "",
                                         "description": "One of \"income\", \"monthly_expense\", \"quarterly_expense\", \"yearly_expense\""
                                     },
-                                    "memberId": {
+                                    "payerMemberId": {
                                         "type": "integer",
                                         "format": "int64",
                                         "nullable": true,
                                         "default": null,
-                                        "description": "Member the entry belongs to, or null for a shared entry"
+                                        "description": "Member who pays the expense or receives the income, or null for the whole household"
                                     },
                                     "categoryId": {
                                         "type": "integer",
@@ -2368,6 +2407,33 @@
                                         "nullable": true,
                                         "default": null,
                                         "description": "Category of the entry, or null for none"
+                                    },
+                                    "splitMode": {
+                                        "type": "string",
+                                        "nullable": true,
+                                        "default": null,
+                                        "description": "Expenses only: \"equal\" to split evenly or \"percentage\" to split by basisPoints; ignored for income"
+                                    },
+                                    "shares": {
+                                        "type": "array",
+                                        "default": [],
+                                        "description": "Expenses only: members who share the expense; basisPoints (10000 = 100 %) only for split mode \"percentage\", adding up to 10000",
+                                        "items": {
+                                            "type": "object",
+                                            "required": [
+                                                "memberId"
+                                            ],
+                                            "properties": {
+                                                "memberId": {
+                                                    "type": "integer",
+                                                    "format": "int64"
+                                                },
+                                                "basisPoints": {
+                                                    "type": "integer",
+                                                    "format": "int64"
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }

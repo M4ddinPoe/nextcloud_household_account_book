@@ -5,7 +5,7 @@ import { useFixedEntryStore } from './fixedEntries.js'
 
 vi.mock('../services/fixedEntryApi.js')
 
-const rent = { id: 1, title: 'Rent', amountCents: 95000, type: 'monthly_expense', memberId: null }
+const rent = { id: 1, title: 'Rent', amountCents: 95000, type: 'monthly_expense', payerMemberId: null, splitMode: 'equal', shares: [] }
 
 describe('fixed entry store', () => {
 	let store

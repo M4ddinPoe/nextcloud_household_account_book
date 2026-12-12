@@ -117,13 +117,15 @@ Parameter und Antwortfelder beschreibt `openapi.json` im Detail. Wichtig für Cl
 
 - **Beträge** sind Ganzzahlen in Cent (`amountCents`), nie Gleitkommazahlen.
 - **Datum** einer Ausgabe im Format `YYYY-MM-DD`.
-- **Aufteilung** einer Ausgabe: `splitMode` ist `equal` oder `percentage`. Bei `percentage` trägt jeder Eintrag in
-  `shares` `basisPoints` (10000 = 100 %), die zusammen 10000 ergeben müssen.
+- **Aufteilung** einer variablen oder fixen Ausgabe: `splitMode` ist `equal` oder `percentage`. Bei `percentage`
+  trägt jeder Eintrag in `shares` `basisPoints` (10000 = 100 %), die zusammen 10000 ergeben müssen.
 - **Reihenfolge** der Kategorien: `GET …/categories` liefert sie sortiert. `sortOrder` gibt die Position unter den
   Geschwistern an (gleiche `parentId`). `…/move` mit `{"direction": "up"}` oder `"down"` verschiebt eine Kategorie
   innerhalb ihrer Ebene und gibt alle Kategorien in neuer Reihenfolge zurück.
 - **Typ** eines fixen Eintrags: `income`, `monthly_expense`, `quarterly_expense` oder `yearly_expense`.
-  `memberId: null` bedeutet gemeinsamer Eintrag.
+  `payerMemberId` ist das Mitglied, das die Ausgabe bezahlt oder die Einnahme bekommt; `null` heißt ganzer Haushalt
+  (nur bei Altdaten oder nach dem Entfernen eines Mitglieds). Fixe Ausgaben brauchen `splitMode` und `shares` wie
+  variable Ausgaben, bei Einnahmen sind `splitMode` `null` und `shares` leer.
 - **Mitglieder** sind Nextcloud-Nutzer (`{"type": "user", "userId": "bob"}`) oder eigene Mitglieder ohne Konto
   (`{"type": "custom", "displayName": "Oma"}`).
 

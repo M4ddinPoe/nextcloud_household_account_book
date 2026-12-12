@@ -27,18 +27,20 @@ namespace OCA\HouseholdAccountBook;
  *     sortOrder: int,
  * }
  *
+ * @psalm-type HouseholdAccountBookExpenseShare = array{
+ *     memberId: int,
+ *     basisPoints: ?int,
+ * }
+ *
  * @psalm-type HouseholdAccountBookFixedEntry = array{
  *     id: int,
- *     memberId: ?int,
+ *     payerMemberId: ?int,
  *     type: string,
  *     title: string,
  *     amountCents: int,
  *     categoryId: ?int,
- * }
- *
- * @psalm-type HouseholdAccountBookExpenseShare = array{
- *     memberId: int,
- *     basisPoints: ?int,
+ *     splitMode: ?string,
+ *     shares: list<HouseholdAccountBookExpenseShare>,
  * }
  *
  * @psalm-type HouseholdAccountBookExpense = array{

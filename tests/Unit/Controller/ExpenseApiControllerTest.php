@@ -12,6 +12,7 @@ use OCA\HouseholdAccountBook\Service\ExpenseDetails;
 use OCA\HouseholdAccountBook\Service\ExpenseInput;
 use OCA\HouseholdAccountBook\Service\ExpenseInputParser;
 use OCA\HouseholdAccountBook\Service\ExpenseService;
+use OCA\HouseholdAccountBook\Service\ShareInputParser;
 use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesTranslatingL10n;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -32,7 +33,7 @@ class ExpenseApiControllerTest extends TestCase {
 		$user->method('getUID')->willReturn('alice');
 		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
-		$this->controller = new ExpenseApiController($this->createMock(IRequest::class), $this->expenseService, new ExpenseInputParser($this->createTranslatingL10n()), $userSession);
+		$this->controller = new ExpenseApiController($this->createMock(IRequest::class), $this->expenseService, new ExpenseInputParser(new ShareInputParser($this->createTranslatingL10n()), $this->createTranslatingL10n()), $userSession);
 	}
 
 	public function testCreatePassesParsedInputToService(): void {
