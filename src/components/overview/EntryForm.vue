@@ -97,7 +97,7 @@ async function submit() {
 			title: title.value.trim(),
 			amountCents: amountCents.value,
 			type: props.entryType,
-			payerMemberId: selectedMember.value.id,
+			payerMemberId: selectedMember.value?.id ?? null,
 			categoryId: categoryId.value,
 			...sharesRequest,
 		})
