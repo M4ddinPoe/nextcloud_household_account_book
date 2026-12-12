@@ -12,6 +12,8 @@ vi.mock('../services/fixedEntryApi.js')
 vi.mock('../services/categoryApi.js')
 vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'alice', displayName: 'Alice' }) }))
 
+const bothEqually = [{ memberId: 1, basisPoints: null }, { memberId: 2, basisPoints: null }]
+
 const project = {
 	id: 5,
 	title: 'Family',
@@ -41,8 +43,8 @@ describe('OverviewView', () => {
 		vi.resetAllMocks()
 		fetchProjects.mockResolvedValue([project])
 		fetchFixedEntries.mockResolvedValue([
-			{ id: 1, title: 'Salary', amountCents: 300000, type: 'income', memberId: 1, categoryId: null },
-			{ id: 2, title: 'Rent', amountCents: 95000, type: 'monthly_expense', memberId: null, categoryId: 2 },
+			{ id: 1, title: 'Salary', amountCents: 300000, type: 'income', payerMemberId: 1, categoryId: null, splitMode: null, shares: [] },
+			{ id: 2, title: 'Rent', amountCents: 95000, type: 'monthly_expense', payerMemberId: null, categoryId: 2, splitMode: 'equal', shares: bothEqually },
 		])
 		fetchCategories.mockResolvedValue([
 			{ id: 1, parentId: null, name: 'Life' },
@@ -77,7 +79,7 @@ describe('OverviewView', () => {
 	})
 
 	it('adds an entry for a custom member', async () => {
-		createFixedEntry.mockResolvedValue({ id: 3, title: 'Pension', amountCents: 120000, type: 'income', memberId: 2, categoryId: null })
+		createFixedEntry.mockResolvedValue({ id: 3, title: 'Pension', amountCents: 120000, type: 'income', payerMemberId: 2, categoryId: null, splitMode: null, shares: [] })
 		await iconButton(wrapper, 'Add entry').trigger('click')
 		const form = wrapper.findComponent(EntryForm)
 		const [titleInput, amountInput] = form.findAll('input')
@@ -88,7 +90,7 @@ describe('OverviewView', () => {
 		await form.find('form').trigger('submit')
 		await flushPromises()
 
-		expect(createFixedEntry).toHaveBeenCalledWith(5, { title: 'Pension', amountCents: 120000, type: 'income', memberId: 2, categoryId: null })
+		expect(createFixedEntry).toHaveBeenCalledWith(5, { title: 'Pension', amountCents: 120000, type: 'income', payerMemberId: 2, categoryId: null, splitMode: null, shares: [] })
 		expect(wrapper.text()).toContain('Pension')
 		expect(wrapper.findComponent(EntryForm).exists()).toBe(false)
 	})
@@ -117,7 +119,7 @@ describe('OverviewView', () => {
 	})
 
 	it('changes the category of an entry', async () => {
-		updateFixedEntry.mockResolvedValue({ id: 2, title: 'Rent', amountCents: 95000, type: 'monthly_expense', memberId: null, categoryId: 1 })
+		updateFixedEntry.mockResolvedValue({ id: 2, title: 'Rent', amountCents: 95000, type: 'monthly_expense', payerMemberId: 1, categoryId: 1, splitMode: 'equal', shares: bothEqually })
 		const rentRow = wrapper.findAll('tbody tr').find((row) => row.text().includes('Rent'))
 		await iconButton(rentRow, 'Edit').trigger('click')
 		const form = wrapper.findComponent(EntryForm)
@@ -126,7 +128,7 @@ describe('OverviewView', () => {
 		await form.find('form').trigger('submit')
 		await flushPromises()
 
-		expect(updateFixedEntry).toHaveBeenCalledWith(5, 2, { title: 'Rent', amountCents: 95000, type: 'monthly_expense', memberId: null, categoryId: 1 })
+		expect(updateFixedEntry).toHaveBeenCalledWith(5, 2, { title: 'Rent', amountCents: 95000, type: 'monthly_expense', payerMemberId: 1, categoryId: 1, splitMode: 'equal', shares: bothEqually })
 		expect(wrapper.findAll('tbody tr').find((row) => row.text().includes('Rent')).text()).toContain('Life')
 	})
 

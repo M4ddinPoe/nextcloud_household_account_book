@@ -4,18 +4,19 @@ import { fixedCostsPerMember, SHARED_KEY, variableCostsPerMember } from './membe
 const members = [{ id: 1, displayName: 'Alice' }, { id: 2, displayName: 'Bob' }]
 
 describe('member costs', () => {
-	it('converts fixed expenses to months per member and keeps shared entries apart, ignoring income', () => {
+	it('converts fixed expenses to months per member by their shares, ignoring income', () => {
 		const entries = [
-			{ memberId: 1, type: 'monthly_expense', amountCents: 1000 },
-			{ memberId: 1, type: 'yearly_expense', amountCents: 1200 },
-			{ memberId: 1, type: 'income', amountCents: 300000 },
-			{ memberId: null, type: 'quarterly_expense', amountCents: 3000 },
+			{ payerMemberId: 1, type: 'monthly_expense', amountCents: 1000, splitMode: 'equal', shares: [{ memberId: 1 }] },
+			{ payerMemberId: 1, type: 'yearly_expense', amountCents: 1200, splitMode: 'percentage', shares: [{ memberId: 1, basisPoints: 5000 }, { memberId: 2, basisPoints: 5000 }] },
+			{ payerMemberId: 1, type: 'income', amountCents: 300000, splitMode: null, shares: [] },
+			{ payerMemberId: 2, type: 'quarterly_expense', amountCents: 3000, splitMode: 'equal', shares: [{ memberId: 1 }, { memberId: 2 }] },
+			{ payerMemberId: null, type: 'monthly_expense', amountCents: 700, splitMode: 'equal', shares: [] },
 		]
 
 		expect(fixedCostsPerMember(entries, members)).toEqual([
-			{ key: 'member:1', memberId: 1, cents: 1100 },
-			{ key: 'member:2', memberId: 2, cents: 0 },
-			{ key: SHARED_KEY, memberId: null, cents: 1000 },
+			{ key: 'member:1', memberId: 1, cents: 1550 },
+			{ key: 'member:2', memberId: 2, cents: 550 },
+			{ key: SHARED_KEY, memberId: null, cents: 700 },
 		])
 	})
 

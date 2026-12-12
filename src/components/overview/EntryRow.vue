@@ -58,8 +58,8 @@ const props = defineProps({
 
 const isEditing = ref(false)
 
-const canEdit = computed(() => canEditEntry(props.membership, props.entry.memberId))
-const memberName = computed(() => props.members.find((member) => member.id === props.entry.memberId)?.displayName
+const canEdit = computed(() => canEditEntry(props.membership, props.entry.payerMemberId))
+const memberName = computed(() => props.members.find((member) => member.id === props.entry.payerMemberId)?.displayName
 	?? t(APP_ID, 'Shared'))
 const categoryName = computed(() => props.categories.find((category) => category.id === props.entry.categoryId)?.name ?? '')
 </script>

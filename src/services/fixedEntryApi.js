@@ -21,7 +21,7 @@ export async function fetchFixedEntries(projectId) {
 
 /**
  * @param {number} projectId household account book
- * @param {{title: string, amountCents: number, type: string, memberId: number|null, categoryId: number|null}} entry new fixed entry
+ * @param {{title: string, amountCents: number, type: string, payerMemberId: number, categoryId: number|null, splitMode: string|null, shares: Array<{memberId: number, basisPoints: number|null}>}} entry new fixed entry
  */
 export async function createFixedEntry(projectId, entry) {
 	const response = await axios.post(entriesUrl(projectId), entry)
@@ -31,7 +31,7 @@ export async function createFixedEntry(projectId, entry) {
 /**
  * @param {number} projectId household account book
  * @param {number} entryId fixed entry to change
- * @param {{title: string, amountCents: number, type: string, memberId: number|null, categoryId: number|null}} entry changed values
+ * @param {{title: string, amountCents: number, type: string, payerMemberId: number, categoryId: number|null, splitMode: string|null, shares: Array<{memberId: number, basisPoints: number|null}>}} entry changed values
  */
 export async function updateFixedEntry(projectId, entryId, entry) {
 	const response = await axios.put(entriesUrl(projectId, entryId), entry)

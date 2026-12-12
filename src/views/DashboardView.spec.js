@@ -36,9 +36,9 @@ describe('DashboardView', () => {
 			{ id: 3, parentId: 2, name: 'Rent' },
 		])
 		fetchFixedEntries.mockResolvedValue([
-			{ id: 1, title: 'Rent', amountCents: 90000, type: 'monthly_expense', memberId: null, categoryId: 3 },
-			{ id: 2, title: 'Phone', amountCents: 2000, type: 'monthly_expense', memberId: 2, categoryId: null },
-			{ id: 3, title: 'Salary', amountCents: 300000, type: 'income', memberId: 1, categoryId: null },
+			{ id: 1, title: 'Rent', amountCents: 90000, type: 'monthly_expense', payerMemberId: null, categoryId: 3, splitMode: 'equal', shares: [] },
+			{ id: 2, title: 'Phone', amountCents: 2000, type: 'monthly_expense', payerMemberId: 2, categoryId: null, splitMode: 'equal', shares: [{ memberId: 2, basisPoints: null }] },
+			{ id: 3, title: 'Salary', amountCents: 300000, type: 'income', payerMemberId: 1, categoryId: null, splitMode: null, shares: [] },
 		])
 		fetchExpenses.mockResolvedValue([
 			{ id: 2, title: 'Groceries', amountCents: 6000, categoryId: 1, date: '2026-12-05', payerMemberId: 1, splitMode: 'equal', shares: equalShares },

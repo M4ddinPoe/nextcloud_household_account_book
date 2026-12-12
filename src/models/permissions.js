@@ -13,7 +13,7 @@ export function findMembership(project, userId) {
  * Mirrors the server rule: admins edit everything, other members only their own entries.
  *
  * @param {{id: number, role: string}|null} membership member entry of the current user
- * @param {number|null} assignedMemberId member of the entry, null for shared entries
+ * @param {number|null} assignedMemberId member who pays or receives the entry, null for the whole household
  */
 export function canEditEntry(membership, assignedMemberId) {
 	if (membership === null) {
@@ -29,11 +29,4 @@ export function canEditEntry(membership, assignedMemberId) {
  */
 export function assignableMembers(membership, members) {
 	return members.filter((member) => canEditEntry(membership, member.id))
-}
-
-/**
- * @param {{role: string}|null} membership member entry of the current user
- */
-export function canAssignSharedEntries(membership) {
-	return membership?.role === ROLE_ADMIN
 }

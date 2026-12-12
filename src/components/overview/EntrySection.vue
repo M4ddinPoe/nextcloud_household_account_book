@@ -16,7 +16,7 @@
 				<tr>
 					<th scope="col">{{ t(APP_ID, 'Title') }}</th>
 					<th scope="col">{{ t(APP_ID, 'Category') }}</th>
-					<th scope="col">{{ t(APP_ID, 'Member') }}</th>
+					<th scope="col">{{ isIncome(entryType) ? t(APP_ID, 'Member') : t(APP_ID, 'Paid by') }}</th>
 					<th scope="col" class="entry-table__amount">
 						{{ t(APP_ID, 'Amount') }}
 					</th>
@@ -67,8 +67,9 @@ import EntryForm from './EntryForm.vue'
 import EntryRow from './EntryRow.vue'
 import { APP_ID } from '../../appId.js'
 import { COLUMN_COUNT } from '../../models/entryTable.js'
+import { isIncome } from '../../models/entryTypes.js'
 import { formatCents } from '../../models/money.js'
-import { assignableMembers, canAssignSharedEntries } from '../../models/permissions.js'
+import { assignableMembers } from '../../models/permissions.js'
 
 const props = defineProps({
 	heading: { type: String, required: true },
@@ -84,8 +85,7 @@ const props = defineProps({
 const isAdding = ref(false)
 
 const totalCents = computed(() => props.entries.reduce((sum, entry) => sum + entry.amountCents, 0))
-const canAddEntries = computed(() => canAssignSharedEntries(props.membership)
-	|| assignableMembers(props.membership, props.members).length > 0)
+const canAddEntries = computed(() => assignableMembers(props.membership, props.members).length > 0)
 </script>
 
 <style scoped lang="scss">

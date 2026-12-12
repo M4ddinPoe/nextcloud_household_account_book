@@ -53,10 +53,11 @@ import NcTextField from '@nextcloud/vue/components/NcTextField'
 import CategorySelect from '../overview/CategorySelect.vue'
 import ShareEditor from './ShareEditor.vue'
 import { APP_ID } from '../../appId.js'
-import { createShareDraft, SHARE_ERROR_INVALID_PERCENT, SHARE_ERROR_NO_PARTICIPANTS, toSharesRequest } from '../../models/expenseDraft.js'
+import { createShareDraft, toSharesRequest } from '../../models/expenseDraft.js'
 import { centsToInputText, parseAmountToCents } from '../../models/money.js'
 import { localIsoDate, toLocalDate } from '../../models/period.js'
 import { assignableMembers } from '../../models/permissions.js'
+import { shareErrorMessage } from '../../models/shareErrors.js'
 
 const props = defineProps({
 	expense: { type: Object, default: null },
@@ -87,11 +88,6 @@ const titleField = useTemplateRef('titleField')
 
 onMounted(() => titleField.value.focus())
 
-const SHARE_ERROR_MESSAGES = {
-	[SHARE_ERROR_NO_PARTICIPANTS]: t(APP_ID, 'Please choose at least one member who shares the expense.'),
-	[SHARE_ERROR_INVALID_PERCENT]: t(APP_ID, 'Please enter a percentage greater than zero for every participant, e.g. 33.33.'),
-}
-
 /**
  * @param {{error?: string}} sharesRequest result of toSharesRequest
  * @return {string} message of the first invalid input, empty if everything is valid
@@ -106,7 +102,7 @@ function validationError(sharesRequest) {
 	if (payer.value === null) {
 		return t(APP_ID, 'Please choose who paid.')
 	}
-	return sharesRequest.error ? SHARE_ERROR_MESSAGES[sharesRequest.error] ?? t(APP_ID, 'The percentages must add up to 100 percent.') : ''
+	return sharesRequest.error ? shareErrorMessage(sharesRequest.error) : ''
 }
 
 /**

@@ -1,4 +1,5 @@
 import { ENTRY_TYPE_INCOME, EXPENSE_TYPES, monthsPerInterval } from './entryTypes.js'
+import { portionsOf } from './fixedEntryPortions.js'
 
 /**
  * Sums all entries of one type in whole cents first and converts the sum to a month once,
@@ -26,18 +27,18 @@ export function monthlyTotals(entries) {
 }
 
 /**
- * Monthly totals per member plus one row for entries shared by the whole household.
+ * Monthly totals per member, expenses by their shares, plus one row for entries of the whole household.
  *
- * @param {Array<{memberId: number|null}>} entries fixed entries
+ * @param {Array<object>} entries fixed entries from the API
  * @param {Array<{id: number, displayName: string}>} members members of the household account book
- * @param {string} sharedName label of the row for shared entries
+ * @param {string} sharedName label of the row for entries of the whole household
  */
 export function monthlyTotalsPerMember(entries, members, sharedName) {
 	const rows = members.map((member) => ({
 		key: `member:${member.id}`,
 		name: member.displayName,
-		...monthlyTotals(entries.filter((entry) => entry.memberId === member.id)),
+		...monthlyTotals(portionsOf(entries, member.id)),
 	}))
-	rows.push({ key: 'shared', name: sharedName, ...monthlyTotals(entries.filter((entry) => entry.memberId === null)) })
+	rows.push({ key: 'shared', name: sharedName, ...monthlyTotals(portionsOf(entries, null)) })
 	return rows
 }
