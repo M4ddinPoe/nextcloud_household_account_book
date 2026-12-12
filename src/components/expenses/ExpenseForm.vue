@@ -78,7 +78,7 @@ const amountText = ref(Number.isInteger(initialValues?.amountCents) ? centsToInp
 const date = ref(toLocalDate(initialValues?.date ?? localIsoDate()))
 const categoryId = ref(initialValues?.categoryId ?? null)
 const payer = ref(payerOptions.find((option) => option.id === wantedPayerId) ?? payerOptions[0] ?? null)
-const shareDraft = ref(createShareDraft(props.expense, props.members))
+const shareDraft = ref(createShareDraft(initialValues, props.members))
 const errorMessage = ref('')
 const isSaving = ref(false)
 
@@ -123,15 +123,16 @@ async function submit(event) {
 	}
 	isSaving.value = true
 	try {
-		await props.saveExpense({
+		const values = {
 			title: title.value.trim(),
 			amountCents: amountCents.value,
 			categoryId: categoryId.value,
 			date: localIsoDate(date.value),
 			payerMemberId: payer.value.id,
 			...sharesRequest,
-		})
-		emit(addsNext ? 'next' : 'done')
+		}
+		await props.saveExpense(values)
+		emit(addsNext ? 'next' : 'done', values)
 	} catch (error) {
 		errorMessage.value = error.response?.data?.message ?? t(APP_ID, 'The expense could not be saved.')
 	} finally {

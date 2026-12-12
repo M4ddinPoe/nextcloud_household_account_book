@@ -5,9 +5,9 @@ export const SHARE_ERROR_INVALID_PERCENT = 'invalid-percent'
 export const SHARE_ERROR_PERCENT_SUM = 'percent-sum'
 
 /**
- * Editable state of who shares an expense. New expenses are shared equally by all members.
+ * Editable state of who shares an expense. Without given shares the expense is shared equally by all members.
  *
- * @param {object|null} expense existing expense, null for a new one
+ * @param {{splitMode?: string, shares?: Array<{memberId: number, basisPoints: number|null}>}|null} expense existing expense or suggested values, null for a new one
  * @param {Array<{id: number, displayName: string}>} members all members of the household account book
  * @return {{isUnequal: boolean, participants: Array<{memberId: number, name: string, isSelected: boolean, percentText: string}>}} draft
  */

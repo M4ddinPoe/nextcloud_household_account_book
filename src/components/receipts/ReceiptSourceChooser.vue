@@ -26,12 +26,17 @@
 
 <script setup>
 import { t } from '@nextcloud/l10n'
-import { useTemplateRef } from 'vue'
+import { onMounted, useTemplateRef } from 'vue'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import IconCamera from 'vue-material-design-icons/Camera.vue'
 import IconFolderOpen from 'vue-material-design-icons/FolderOpen.vue'
 import { APP_ID } from '../../appId.js'
 import { pickNextcloudFile } from '../../services/nextcloudFilePicker.js'
+import { SOURCE_NEXTCLOUD, SOURCE_UPLOAD } from './useReceiptReading.js'
+
+const props = defineProps({
+	startSource: { type: String, default: null },
+})
 
 const emit = defineEmits(['uploaded', 'picked'])
 
@@ -59,6 +64,14 @@ async function chooseInNextcloud() {
 		emit('picked', path)
 	}
 }
+
+onMounted(() => {
+	if (props.startSource === SOURCE_UPLOAD) {
+		fileInput.value.click()
+	} else if (props.startSource === SOURCE_NEXTCLOUD) {
+		chooseInNextcloud()
+	}
+})
 </script>
 
 <style scoped lang="scss">
