@@ -16,6 +16,7 @@ class FixedEntryValidator {
 	public function __construct(
 		private MemberMapper $memberMapper,
 		private CategoryMapper $categoryMapper,
+		private ExpenseShareValidator $shareValidator,
 		private IL10N $l10n,
 	) {
 	}
@@ -23,6 +24,7 @@ class FixedEntryValidator {
 	public function validate(int $projectId, FixedEntryInput $input): void {
 		$this->validateTitleAndAmount($input);
 		$this->validateReferences($projectId, $input);
+		$this->validateShares($projectId, $input);
 	}
 
 	private function validateTitleAndAmount(FixedEntryInput $input): void {
@@ -38,11 +40,21 @@ class FixedEntryValidator {
 	}
 
 	private function validateReferences(int $projectId, FixedEntryInput $input): void {
-		if ($input->memberId !== null && $this->memberMapper->findInProject($input->memberId, $projectId) === null) {
+		if ($input->payerMemberId !== null && $this->memberMapper->findInProject($input->payerMemberId, $projectId) === null) {
 			throw new InvalidFixedEntryException($this->l10n->t('The member does not belong to this household account book.'));
 		}
 		if ($input->categoryId !== null && $this->categoryMapper->findInProject($input->categoryId, $projectId) === null) {
 			throw new InvalidFixedEntryException($this->l10n->t('The category does not exist.'));
 		}
+	}
+
+	private function validateShares(int $projectId, FixedEntryInput $input): void {
+		if (!$input->type->isExpense()) {
+			return;
+		}
+		if ($input->splitMode === null) {
+			throw new InvalidFixedEntryException($this->l10n->t('Unknown split mode: %s', ['']));
+		}
+		$this->shareValidator->validate($projectId, $input->splitMode, $input->shares);
 	}
 }

@@ -14,6 +14,8 @@ use OCA\HouseholdAccountBook\Db\ExpenseShareMapper;
 use OCA\HouseholdAccountBook\Db\ExpenseSplitMode;
 use OCA\HouseholdAccountBook\Db\FixedEntry;
 use OCA\HouseholdAccountBook\Db\FixedEntryMapper;
+use OCA\HouseholdAccountBook\Db\FixedEntryShare;
+use OCA\HouseholdAccountBook\Db\FixedEntryShareMapper;
 use OCA\HouseholdAccountBook\Db\FixedEntryType;
 use OCA\HouseholdAccountBook\Db\MemberMapper;
 use OCA\HouseholdAccountBook\Db\Project;
@@ -50,6 +52,11 @@ class ProjectExporterTest extends TestCase {
 		$categoryMapper->method('findAllForProject')->willReturn([$this->category(7, null, 'Life'), $this->category(8, 7, 'Rent')]);
 		$fixedEntryMapper = $this->createMock(FixedEntryMapper::class);
 		$fixedEntryMapper->method('findAllForProject')->willReturn([$this->fixedEntry()]);
+		$fixedEntryShareMapper = $this->createMock(FixedEntryShareMapper::class);
+		$fixedEntryShareMapper->method('findAllForProject')->willReturn([
+			FixedEntryShare::create(self::PROJECT_ID, 20, 1, 6000),
+			FixedEntryShare::create(self::PROJECT_ID, 20, 2, 4000),
+		]);
 		$expenseMapper = $this->createMock(ExpenseMapper::class);
 		$expenseMapper->method('findAllForProject')->willReturn([$this->expense()]);
 		$shareMapper = $this->createMock(ExpenseShareMapper::class);
@@ -60,7 +67,7 @@ class ProjectExporterTest extends TestCase {
 		$timeFactory = $this->createMock(ITimeFactory::class);
 		$timeFactory->method('now')->willReturn(new DateTimeImmutable('2026-12-08T10:00:00+00:00'));
 		$access = new ProjectAccess($memberMapper, $this->createTranslatingL10n());
-		$this->exporter = new ProjectExporter($projectMapper, $memberMapper, $categoryMapper, $fixedEntryMapper, $expenseMapper, $shareMapper, $access, $timeFactory);
+		$this->exporter = new ProjectExporter($projectMapper, $memberMapper, $categoryMapper, $fixedEntryMapper, $fixedEntryShareMapper, $expenseMapper, $shareMapper, $access, $timeFactory);
 	}
 
 	public function testNamesTheFileAfterTheProjectAndDayWithoutForbiddenCharacters(): void {
@@ -74,7 +81,7 @@ class ProjectExporterTest extends TestCase {
 
 		$this->assertEquals([new ImportedMember('1', 'alice', 'Alice'), new ImportedMember('2', 'bob', 'Bob')], $data->members);
 		$this->assertEquals([new ImportedCategory('7', null, 'Life'), new ImportedCategory('8', '7', 'Rent')], $data->categories);
-		$this->assertEquals([new ImportedFixedEntry('Rent', 95000, FixedEntryType::MonthlyExpense, null, '8')], $data->fixedEntries);
+		$this->assertEquals([new ImportedFixedEntry('Rent', 95000, FixedEntryType::MonthlyExpense, '2', '8', ExpenseSplitMode::Percentage, [new ImportedShare('1', 6000), new ImportedShare('2', 4000)])], $data->fixedEntries);
 		$expense = $data->expenses[0];
 		$this->assertSame(['Pizza', 3000, '2026-11-03', '2', ExpenseSplitMode::Percentage], [$expense->title, $expense->amountCents, $expense->date->format('Y-m-d'), $expense->payerKey, $expense->splitMode]);
 		$this->assertEquals([new ImportedShare('1', 2500), new ImportedShare('2', 7500)], $expense->shares);
@@ -94,6 +101,9 @@ class ProjectExporterTest extends TestCase {
 
 	private function fixedEntry(): FixedEntry {
 		$entry = new FixedEntry();
+		$entry->setId(20);
+		$entry->setMemberId(2);
+		$entry->setSplitMode(ExpenseSplitMode::Percentage->value);
 		$entry->setTitle('Rent');
 		$entry->setAmountCents(95000);
 		$entry->setType(FixedEntryType::MonthlyExpense->value);

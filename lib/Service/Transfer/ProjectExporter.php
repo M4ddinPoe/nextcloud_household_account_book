@@ -11,6 +11,7 @@ use OCA\HouseholdAccountBook\Db\ExpenseMapper;
 use OCA\HouseholdAccountBook\Db\ExpenseShareMapper;
 use OCA\HouseholdAccountBook\Db\FixedEntry;
 use OCA\HouseholdAccountBook\Db\FixedEntryMapper;
+use OCA\HouseholdAccountBook\Db\FixedEntryShareMapper;
 use OCA\HouseholdAccountBook\Db\Member;
 use OCA\HouseholdAccountBook\Db\MemberMapper;
 use OCA\HouseholdAccountBook\Db\ProjectMapper;
@@ -23,13 +24,14 @@ use OCP\AppFramework\Utility\ITimeFactory;
  */
 class ProjectExporter {
 	public const FORMAT = 'household_account_book';
-	public const VERSION = 1;
+	public const VERSION = 2;
 
 	public function __construct(
 		private ProjectMapper $projectMapper,
 		private MemberMapper $memberMapper,
 		private CategoryMapper $categoryMapper,
 		private FixedEntryMapper $fixedEntryMapper,
+		private FixedEntryShareMapper $fixedEntryShareMapper,
 		private ExpenseMapper $expenseMapper,
 		private ExpenseShareMapper $shareMapper,
 		private ProjectAccess $projectAccess,
@@ -48,7 +50,7 @@ class ProjectExporter {
 			'project' => ['title' => $project->getTitle()],
 			'members' => array_map($this->exportMember(...), $this->memberMapper->findAllForProject($projectId)),
 			'categories' => array_map($this->exportCategory(...), $this->categoryMapper->findAllForProject($projectId)),
-			'fixedEntries' => array_map($this->exportFixedEntry(...), $this->fixedEntryMapper->findAllForProject($projectId)),
+			'fixedEntries' => $this->exportFixedEntries($projectId),
 			'expenses' => $this->exportExpenses($projectId),
 		]);
 	}
@@ -61,14 +63,20 @@ class ProjectExporter {
 		return ['id' => $category->getId(), 'parentId' => $category->getParentId(), 'name' => $category->getName(), 'sortOrder' => $category->getSortOrder()];
 	}
 
-	private function exportFixedEntry(FixedEntry $entry): array {
-		return [
+	private function exportFixedEntries(int $projectId): array {
+		$sharesByEntry = [];
+		foreach ($this->fixedEntryShareMapper->findAllForProject($projectId) as $share) {
+			$sharesByEntry[$share->getFixedEntryId()][] = ['memberId' => $share->getMemberId(), 'basisPoints' => $share->getBasisPoints()];
+		}
+		return array_map(fn (FixedEntry $entry) => [
 			'title' => $entry->getTitle(),
 			'amountCents' => $entry->getAmountCents(),
 			'type' => $entry->getType(),
-			'memberId' => $entry->getMemberId(),
+			'payerMemberId' => $entry->getMemberId(),
 			'categoryId' => $entry->getCategoryId(),
-		];
+			'splitMode' => $entry->getSplitMode(),
+			'shares' => $sharesByEntry[$entry->getId()] ?? [],
+		], $this->fixedEntryMapper->findAllForProject($projectId));
 	}
 
 	private function exportExpenses(int $projectId): array {

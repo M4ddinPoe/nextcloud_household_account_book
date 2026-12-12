@@ -6,9 +6,12 @@ namespace OCA\HouseholdAccountBook\Tests\Unit\Service;
 
 use OCA\HouseholdAccountBook\Db\Category;
 use OCA\HouseholdAccountBook\Db\CategoryMapper;
+use OCA\HouseholdAccountBook\Db\ExpenseSplitMode;
 use OCA\HouseholdAccountBook\Db\FixedEntryType;
 use OCA\HouseholdAccountBook\Db\MemberMapper;
 use OCA\HouseholdAccountBook\Exception\InvalidFixedEntryException;
+use OCA\HouseholdAccountBook\Service\ExpenseShareInput;
+use OCA\HouseholdAccountBook\Service\ExpenseShareValidator;
 use OCA\HouseholdAccountBook\Service\FixedEntryInput;
 use OCA\HouseholdAccountBook\Service\FixedEntryValidator;
 use OCA\HouseholdAccountBook\Tests\Unit\Support\CreatesTranslatingL10n;
@@ -26,7 +29,8 @@ class FixedEntryValidatorTest extends TestCase {
 		$memberMapper->method('findInProject')->willReturnCallback(fn (int $memberId) => $memberId === 1 ? TestMembers::admin() : null);
 		$categoryMapper = $this->createMock(CategoryMapper::class);
 		$categoryMapper->method('findInProject')->willReturnCallback(fn (int $categoryId) => $categoryId === 3 ? Category::create(5, null, 'Life') : null);
-		$this->validator = new FixedEntryValidator($memberMapper, $categoryMapper, $this->createTranslatingL10n());
+		$l10n = $this->createTranslatingL10n();
+		$this->validator = new FixedEntryValidator($memberMapper, $categoryMapper, new ExpenseShareValidator($memberMapper, $l10n), $l10n);
 	}
 
 	public function testAcceptsEntryOfMember(): void {
@@ -38,14 +42,14 @@ class FixedEntryValidatorTest extends TestCase {
 	public function testAcceptsCategoryOfTheProject(): void {
 		$this->expectNotToPerformAssertions();
 
-		$this->validator->validate(5, new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, null, 3));
+		$this->validator->validate(5, new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, 1, 3, ExpenseSplitMode::Equal, [new ExpenseShareInput(1)]));
 	}
 
 	public function testRejectsCategoryOfAnotherProject(): void {
 		$this->expectException(InvalidFixedEntryException::class);
 		$this->expectExceptionMessage('The category does not exist.');
 
-		$this->validator->validate(5, new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, null, 99));
+		$this->validator->validate(5, new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, 1, 99, ExpenseSplitMode::Equal, [new ExpenseShareInput(1)]));
 	}
 
 	public function testAcceptsExactlyOneMillionEuros(): void {
@@ -54,10 +58,29 @@ class FixedEntryValidatorTest extends TestCase {
 		$this->validator->validate(5, new FixedEntryInput('Bonus', 1_000_000_00, FixedEntryType::Income, null));
 	}
 
-	public function testAcceptsSharedEntry(): void {
+	public function testAcceptsIncomeOfTheWholeHousehold(): void {
 		$this->expectNotToPerformAssertions();
 
-		$this->validator->validate(5, new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, null));
+		$this->validator->validate(5, new FixedEntryInput('Child benefit', 25000, FixedEntryType::Income, null));
+	}
+
+	public function testRejectsExpenseWithoutSplitMode(): void {
+		$this->expectException(InvalidFixedEntryException::class);
+		$this->expectExceptionMessage('Unknown split mode: ');
+
+		$this->validator->validate(5, new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, 1));
+	}
+
+	public function testRejectsExpenseWithoutParticipants(): void {
+		$this->expectExceptionMessage('Please choose at least one member who shares the expense.');
+
+		$this->validator->validate(5, new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, 1, null, ExpenseSplitMode::Equal, []));
+	}
+
+	public function testRejectsPercentagesNotAddingUpToHundred(): void {
+		$this->expectExceptionMessage('The percentages must add up to 100 percent.');
+
+		$this->validator->validate(5, new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, 1, null, ExpenseSplitMode::Percentage, [new ExpenseShareInput(1, 9000)]));
 	}
 
 	/**

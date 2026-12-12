@@ -7,6 +7,7 @@ namespace OCA\HouseholdAccountBook\Tests\Unit\Service\Transfer;
 use DateTimeImmutable;
 use OCA\HouseholdAccountBook\Db\Expense;
 use OCA\HouseholdAccountBook\Db\ExpenseSplitMode;
+use OCA\HouseholdAccountBook\Db\FixedEntry;
 use OCA\HouseholdAccountBook\Db\FixedEntryType;
 use OCA\HouseholdAccountBook\Exception\InvalidExpenseException;
 use OCA\HouseholdAccountBook\Exception\InvalidTransferException;
@@ -14,6 +15,7 @@ use OCA\HouseholdAccountBook\Service\ExpenseDetails;
 use OCA\HouseholdAccountBook\Service\ExpenseInput;
 use OCA\HouseholdAccountBook\Service\ExpenseService;
 use OCA\HouseholdAccountBook\Service\ExpenseShareInput;
+use OCA\HouseholdAccountBook\Service\FixedEntryDetails;
 use OCA\HouseholdAccountBook\Service\FixedEntryInput;
 use OCA\HouseholdAccountBook\Service\FixedEntryService;
 use OCA\HouseholdAccountBook\Service\Transfer\ImportData;
@@ -50,13 +52,14 @@ class ImportWriterTest extends TestCase {
 	public function testCreatesEntriesWithTheMatchedMembersAndCategories(): void {
 		$date = new DateTimeImmutable('2026-11-03');
 		$this->fixedEntryService->expects($this->once())->method('create')
-			->with(self::PROJECT_ID, 'alice', new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, null, 7));
+			->with(self::PROJECT_ID, 'alice', new FixedEntryInput('Rent', 95000, FixedEntryType::MonthlyExpense, 1, 7, ExpenseSplitMode::Percentage, [new ExpenseShareInput(1, 6000), new ExpenseShareInput(2, 4000)]))
+			->willReturn(new FixedEntryDetails(new FixedEntry(), []));
 		$this->expenseService->expects($this->once())->method('create')
 			->with(self::PROJECT_ID, 'alice', new ExpenseInput('Pizza', 3000, null, $date, 2, ExpenseSplitMode::Equal, [new ExpenseShareInput(1), new ExpenseShareInput(2)]))
 			->willReturn(new ExpenseDetails(new Expense(), []));
 
 		$summary = $this->writer->write(self::PROJECT_ID, 'alice', new ImportData([], [], [
-			new ImportedFixedEntry(' Rent ', 95000, FixedEntryType::MonthlyExpense, null, 'c1'),
+			new ImportedFixedEntry(' Rent ', 95000, FixedEntryType::MonthlyExpense, 'm1', 'c1', ExpenseSplitMode::Percentage, [new ImportedShare('m1', 6000), new ImportedShare('m2', 4000)]),
 		], [
 			new ImportedExpense('Pizza', 3000, $date, 'm2', null, ExpenseSplitMode::Equal, [new ImportedShare('m1'), new ImportedShare('m2')]),
 		], 3));

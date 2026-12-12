@@ -37,9 +37,7 @@ class ImportWriter {
 		$this->memberIds = $this->memberMatcher->match($projectId, $userId, $data->members, $summary);
 		$this->categoryIds = $this->categoryMatcher->match($projectId, $userId, $data->categories, $summary);
 		foreach ($data->fixedEntries as $entry) {
-			$this->importEntry($entry->title, fn () => $this->fixedEntryService->create($projectId, $userId, new FixedEntryInput(
-				trim($entry->title), $entry->amountCents, $entry->type, $this->optionalMemberId($entry->memberKey), $this->categoryId($entry->categoryKey),
-			)));
+			$this->importEntry($entry->title, fn () => $this->fixedEntryService->create($projectId, $userId, $this->fixedEntryInput($entry)));
 			$summary->countFixedEntry();
 		}
 		foreach ($data->expenses as $expense) {
@@ -49,8 +47,23 @@ class ImportWriter {
 		return $summary;
 	}
 
+	private function fixedEntryInput(ImportedFixedEntry $entry): FixedEntryInput {
+		return new FixedEntryInput(
+			trim($entry->title), $entry->amountCents, $entry->type, $this->optionalMemberId($entry->payerKey), $this->categoryId($entry->categoryKey),
+			$entry->splitMode, $this->shareInputs($entry->shares),
+		);
+	}
+
+	/**
+	 * @param list<ImportedShare> $shares
+	 * @return list<ExpenseShareInput>
+	 */
+	private function shareInputs(array $shares): array {
+		return array_map(fn (ImportedShare $share) => new ExpenseShareInput($this->memberId($share->memberKey), $share->basisPoints), $shares);
+	}
+
 	private function expenseInput(ImportedExpense $expense): ExpenseInput {
-		$shares = array_map(fn (ImportedShare $share) => new ExpenseShareInput($this->memberId($share->memberKey), $share->basisPoints), $expense->shares);
+		$shares = $this->shareInputs($expense->shares);
 		return new ExpenseInput(trim($expense->title), $expense->amountCents, $this->categoryId($expense->categoryKey), $expense->date, $this->memberId($expense->payerKey), $expense->splitMode, $shares);
 	}
 

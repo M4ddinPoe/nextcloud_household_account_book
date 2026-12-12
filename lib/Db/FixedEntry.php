@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace OCA\HouseholdAccountBook\Db;
 
-use JsonSerializable;
-use OCA\HouseholdAccountBook\ResponseDefinitions;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
- * A recurring income or expense of a household account book. Without a
- * member id the entry is shared by the whole household.
+ * A recurring income or expense of a household account book. The member pays the expense or
+ * receives the income; without a member id the entry belongs to the whole household.
+ * Expenses are split among members like variable expenses, the split mode is null for income.
  *
  * @method int getProjectId()
  * @method void setProjectId(int $projectId)
@@ -25,16 +24,17 @@ use OCP\DB\Types;
  * @method void setAmountCents(int $amountCents)
  * @method int|null getCategoryId()
  * @method void setCategoryId(?int $categoryId)
- *
- * @psalm-import-type HouseholdAccountBookFixedEntry from ResponseDefinitions
+ * @method string|null getSplitMode()
+ * @method void setSplitMode(?string $splitMode)
  */
-class FixedEntry extends Entity implements JsonSerializable {
+class FixedEntry extends Entity {
 	protected int $projectId = 0;
 	protected ?int $memberId = null;
 	protected string $type = '';
 	protected string $title = '';
 	protected int $amountCents = 0;
 	protected ?int $categoryId = null;
+	protected ?string $splitMode = null;
 
 	public function __construct() {
 		$this->addType('projectId', Types::INTEGER);
@@ -43,20 +43,6 @@ class FixedEntry extends Entity implements JsonSerializable {
 		$this->addType('title', Types::STRING);
 		$this->addType('amountCents', Types::INTEGER);
 		$this->addType('categoryId', Types::INTEGER);
-	}
-
-	/**
-	 * @return HouseholdAccountBookFixedEntry
-	 */
-	#[\Override]
-	public function jsonSerialize(): array {
-		return [
-			'id' => $this->getId(),
-			'memberId' => $this->getMemberId(),
-			'type' => $this->getType(),
-			'title' => $this->getTitle(),
-			'amountCents' => $this->getAmountCents(),
-			'categoryId' => $this->getCategoryId(),
-		];
+		$this->addType('splitMode', Types::STRING);
 	}
 }
