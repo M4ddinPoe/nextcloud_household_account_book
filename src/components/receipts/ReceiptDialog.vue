@@ -6,6 +6,7 @@
 		<NcNoteCard v-if="errorMessage" type="error" :text="errorMessage" />
 		<ReceiptSourceChooser
 			v-if="step === STEP_CHOOSE"
+			:startSource="startSource"
 			@uploaded="readUploadedImage"
 			@picked="readNextcloudImage" />
 		<div v-else-if="step === STEP_READING" class="receipt-dialog__reading">
@@ -21,12 +22,14 @@
 					:text="t(APP_ID, 'Date and amount could not be read. Please enter them from the receipt.')" />
 				<ReceiptReaderNote :reader="reader" />
 				<ExpenseForm
-					:suggestion="suggestion"
+					:suggestion="{ ...suggestion, ...rememberedSplit }"
 					:members="members"
 					:categories="categories"
 					:membership="membership"
 					:saveExpense="saveExpense"
-					@done="emit('close')" />
+					allowsAddingNext
+					@done="emit('close')"
+					@next="captureNextReceipt" />
 			</div>
 		</div>
 	</NcDialog>
@@ -34,6 +37,7 @@
 
 <script setup>
 import { t } from '@nextcloud/l10n'
+import { ref } from 'vue'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcLoadingIcon from '@nextcloud/vue/components/NcLoadingIcon'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
@@ -53,7 +57,19 @@ defineProps({
 
 const emit = defineEmits(['close'])
 
-const { step, imageUrl, suggestion, reader, hasReadNothing, errorMessage, readUploadedImage, readNextcloudImage } = useReceiptReading()
+const { step, startSource, imageUrl, suggestion, reader, hasReadNothing, errorMessage, readUploadedImage, readNextcloudImage, restart } = useReceiptReading()
+
+const rememberedSplit = ref(null)
+
+/**
+ * Keeps payer and split of the saved expense for the next receipt and opens the source of the last image again.
+ *
+ * @param {{payerMemberId: number, splitMode: string, shares: Array}} savedValues values of the saved expense
+ */
+function captureNextReceipt({ payerMemberId, splitMode, shares }) {
+	rememberedSplit.value = { payerMemberId, splitMode, shares }
+	restart()
+}
 </script>
 
 <style scoped lang="scss">
