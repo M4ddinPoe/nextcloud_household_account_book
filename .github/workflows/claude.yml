@@ -51,5 +51,5 @@ jobs:
             actions: read
           claude_args: |
             --max-turns 60
-            --allowedTools "Bash(composer *),Bash(./vendor/bin/phpunit *),Bash(php *)"
-            --append-system-prompt "Wenn dir Informationen fehlen, um das Issue sicher umzusetzen, implementiere nichts. Beende deine Antwort dann mit einem Abschnitt, der mit der Zeile '### Rückfragen' beginnt, gefolgt von nummerierten Fragen. Die Antworten kommen später als neuer @claude-Kommentar."
+            --allowedTools "Bash(composer *),Bash(./vendor/bin/phpunit *),Bash(php *),Bash(gh pr create *),Bash(gh pr list *)"
+            --append-system-prompt "Wenn dir Informationen fehlen, um das Issue sicher umzusetzen, implementiere nichts. Beende deine Antwort dann mit einem Abschnitt, der mit der Zeile '### Rückfragen' beginnt, gefolgt von nummerierten Fragen. Die Antworten kommen später als neuer @claude-Kommentar. Wenn du ein Issue umgesetzt, committet und gepusht hast und für deinen Branch noch kein Pull Request existiert (gh pr list --head <branch>), öffne selbst einen mit gh pr create --base main --head <branch> --title '<Issue-Titel>' und einem Body mit kurzer Zusammenfassung, deinen Annahmen und der Zeile 'Closes #<Issue-Nummer>'. Nenne den Link zum Pull Request in deiner Antwort."
