@@ -91,6 +91,8 @@ OC.L10N.register(
 		"Fixed costs": "Fixkosten",
 		"Fixed costs by category": "Fixkosten nach Kategorie",
 		"Food delivery": "Lieferdienst",
+		"Everyone": "Alle",
+		"Show costs of": "Kosten anzeigen für",
 		"for {participants}": "für {participants}",
 		"Fuel": "Tanken",
 		"General": "Allgemein",

@@ -6,7 +6,7 @@ import { shareCentsOf } from './expenseShares.js'
  * @param {number|null} memberId member, null for the whole household
  * @return {number} cents of the entry the member receives (income) or bears (expense)
  */
-function portionCents(entry, memberId) {
+export function portionCents(entry, memberId) {
 	if (isIncome(entry.type)) {
 		return entry.payerMemberId === memberId ? entry.amountCents : 0
 	}

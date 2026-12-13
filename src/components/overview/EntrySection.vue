@@ -84,7 +84,7 @@ const props = defineProps({
 
 const isAdding = ref(false)
 
-const totalCents = computed(() => props.entries.reduce((sum, entry) => sum + entry.amountCents, 0))
+const totalCents = computed(() => props.entries.reduce((sum, entry) => sum + (entry.portionCents ?? entry.amountCents), 0))
 const canAddEntries = computed(() => assignableMembers(props.membership, props.members).length > 0)
 </script>
 

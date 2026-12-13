@@ -51,9 +51,9 @@ import IconButton from '../IconButton.vue'
 import ExpenseForm from './ExpenseForm.vue'
 import { APP_ID } from '../../appId.js'
 import { formatDay } from '../../models/dateFormat.js'
-import { basisPointsToInputText, SPLIT_PERCENTAGE } from '../../models/expenseShares.js'
 import { EXPENSE_COLUMN_COUNT } from '../../models/expenseTable.js'
 import { formatCents } from '../../models/money.js'
+import { participantsText } from '../../models/participants.js'
 import { canEditEntry } from '../../models/permissions.js'
 import { confirmAction } from '../../services/confirmation.js'
 
@@ -70,11 +70,7 @@ const isEditing = ref(false)
 
 const canEdit = computed(() => canEditEntry(props.membership, props.expense.payerMemberId))
 const categoryName = computed(() => props.categories.find((category) => category.id === props.expense.categoryId)?.name ?? '')
-const participants = computed(() => props.expense.shares
-	.map((share) => props.expense.splitMode === SPLIT_PERCENTAGE
-		? `${nameOf(share.memberId)} (${basisPointsToInputText(share.basisPoints)} %)`
-		: nameOf(share.memberId))
-	.join(', '))
+const participants = computed(() => participantsText(props.expense, props.members))
 
 /**
  * Deletes the expense with its shares after confirmation; there is no undo.

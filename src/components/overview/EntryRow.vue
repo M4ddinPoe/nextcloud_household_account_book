@@ -11,7 +11,12 @@
 				@done="isEditing = false" />
 		</td>
 		<template v-else>
-			<td>{{ entry.title }}</td>
+			<td>
+				<div>{{ entry.title }}</div>
+				<div v-if="participants" class="entry-row__secondary entry-row__participants">
+					{{ t(APP_ID, 'for {participants}', { participants }) }}
+				</div>
+			</td>
 			<td class="entry-row__secondary">
 				{{ categoryName }}
 			</td>
@@ -19,7 +24,10 @@
 				{{ memberName }}
 			</td>
 			<td class="entry-table__amount">
-				{{ formatCents(entry.amountCents) }}
+				{{ formatCents(displayedCents) }}
+				<div v-if="isPartial" class="entry-row__secondary">
+					({{ formatCents(entry.amountCents) }})
+				</div>
 			</td>
 			<td class="entry-table__actions">
 				<div v-if="canEdit" class="entry-row__actions">
@@ -45,6 +53,7 @@ import EntryForm from './EntryForm.vue'
 import { APP_ID } from '../../appId.js'
 import { COLUMN_COUNT } from '../../models/entryTable.js'
 import { formatCents } from '../../models/money.js'
+import { participantsText } from '../../models/participants.js'
 import { canEditEntry } from '../../models/permissions.js'
 
 const props = defineProps({
@@ -61,6 +70,9 @@ const isEditing = ref(false)
 const canEdit = computed(() => canEditEntry(props.membership, props.entry.payerMemberId))
 const memberName = computed(() => props.members.find((member) => member.id === props.entry.payerMemberId)?.displayName
 	?? t(APP_ID, 'Shared'))
+const participants = computed(() => participantsText(props.entry, props.members))
+const displayedCents = computed(() => props.entry.portionCents ?? props.entry.amountCents)
+const isPartial = computed(() => displayedCents.value !== props.entry.amountCents)
 const categoryName = computed(() => props.categories.find((category) => category.id === props.entry.categoryId)?.name ?? '')
 </script>
 
@@ -68,6 +80,10 @@ const categoryName = computed(() => props.categories.find((category) => category
 .entry-row {
 	&__secondary {
 		color: var(--color-text-maxcontrast);
+	}
+
+	&__participants {
+		font-size: 0.9em;
 	}
 
 	&__actions {
