@@ -21,7 +21,8 @@ jobs:
       (github.event_name == 'issues' && github.event.label.name == 'claude') ||
       (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
-      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude'))
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude') &&
+        github.event.review.user.type != 'Bot')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
@@ -51,3 +52,4 @@ jobs:
           claude_args: |
             --max-turns 60
             --allowedTools "Bash(composer *),Bash(./vendor/bin/phpunit *),Bash(php *)"
+            --append-system-prompt "Wenn dir Informationen fehlen, um das Issue sicher umzusetzen, implementiere nichts. Beende deine Antwort dann mit einem Abschnitt, der mit der Zeile '### Rückfragen' beginnt, gefolgt von nummerierten Fragen. Die Antworten kommen später als neuer @claude-Kommentar."

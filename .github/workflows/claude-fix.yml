@@ -8,7 +8,7 @@ jobs:
   fix:
     if: >
       github.event.review.state == 'changes_requested' &&
-      startsWith(github.event.review.user.login, 'vibe-reviewer')
+      startsWith(github.event.review.user.login, 'm4ddin-vibe-reviewer')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -24,6 +24,8 @@ jobs:
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Der Review kommt vom Vibe-Bot; ohne diese Freigabe lehnt die Action Bot-Ausloeser ab.
+          allowed_bots: "m4ddin-vibe-reviewer[bot]"
           prompt: |
             Du arbeitest an PR #${{ github.event.pull_request.number }} in ${{ github.repository }}.
             Der Reviewer hat folgende Änderungen angefordert:
@@ -38,3 +40,19 @@ jobs:
           claude_args: >-
             --max-turns 30
             --allowedTools "Bash(git:*),Bash(npm test:*),Edit,Read,Write"
+
+      # Hat Claude nichts gepusht (Einwaende gegen das Review oder Fehler), startet Vibe nicht erneut
+      # und der Loop wuerde stillschweigend stehen bleiben. Dann den Menschen holen.
+      - name: Ohne neuen Commit an Mensch uebergeben
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_BEFORE: ${{ github.event.pull_request.head.sha }}
+        run: |
+          head_after=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json headRefOid --jq .headRefOid)
+          if [ "$head_after" = "$HEAD_BEFORE" ]; then
+            gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label needs-human
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" \
+              --body "Claude hat auf das Review hin nichts geändert (Einwände oder Fehler). Bitte manuell prüfen."
+          fi
