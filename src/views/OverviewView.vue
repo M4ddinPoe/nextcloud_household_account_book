@@ -2,12 +2,13 @@
 	<div v-if="project" class="overview">
 		<h2>{{ t(APP_ID, 'Fixed costs') }}: {{ project.title }}</h2>
 		<NcNoteCard v-if="hasLoadError" type="error" :text="t(APP_ID, 'The entries could not be loaded.')" />
+		<MemberFilter v-if="project.members.length > 1" v-model="filterMemberId" :members="project.members" />
 		<EntrySection
 			v-for="section in sections"
 			:key="section.entryType"
 			:heading="section.heading"
 			:entryType="section.entryType"
-			:entries="entries.filter((entry) => entry.type === section.entryType)"
+			:entries="visibleEntries.filter((entry) => entry.type === section.entryType)"
 			:members="project.members"
 			:categories="categories"
 			:membership="membership"
@@ -23,9 +24,11 @@ import { t } from '@nextcloud/l10n'
 import { computed, ref, watch } from 'vue'
 import NcNoteCard from '@nextcloud/vue/components/NcNoteCard'
 import EntrySection from '../components/overview/EntrySection.vue'
+import MemberFilter from '../components/overview/MemberFilter.vue'
 import SummarySection from '../components/overview/SummarySection.vue'
 import { APP_ID } from '../appId.js'
 import { ENTRY_TYPE_INCOME, ENTRY_TYPE_MONTHLY_EXPENSE, ENTRY_TYPE_QUARTERLY_EXPENSE, ENTRY_TYPE_YEARLY_EXPENSE } from '../models/entryTypes.js'
+import { entriesWithPortion } from '../models/fixedEntryFilter.js'
 import { findMembership } from '../models/permissions.js'
 import { useCategoryStore } from '../store/categories.js'
 import { useFixedEntryStore } from '../store/fixedEntries.js'
@@ -39,6 +42,7 @@ const projectStore = useProjectStore()
 const fixedEntryStore = useFixedEntryStore()
 const categoryStore = useCategoryStore()
 const hasLoadError = ref(false)
+const filterMemberId = ref(null)
 
 const sections = [
 	{ entryType: ENTRY_TYPE_INCOME, heading: t(APP_ID, 'Income') },
@@ -50,9 +54,11 @@ const sections = [
 const project = computed(() => projectStore.projectById(props.projectId))
 const membership = computed(() => findMembership(project.value, getCurrentUser()?.uid))
 const entries = computed(() => fixedEntryStore.entriesOf(props.projectId))
+const visibleEntries = computed(() => entriesWithPortion(entries.value, filterMemberId.value))
 const categories = computed(() => categoryStore.categoriesOf(props.projectId))
 
 watch(() => props.projectId, async (projectId) => {
+	filterMemberId.value = null
 	hasLoadError.value = false
 	try {
 		await Promise.all([fixedEntryStore.loadEntries(projectId), categoryStore.loadCategories(projectId)])
