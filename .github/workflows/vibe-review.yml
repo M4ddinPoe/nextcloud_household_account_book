@@ -71,13 +71,13 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.bot.outputs.token }}
         run: |
-          if grep -q '^VERDICT: APPROVE' vibe-out.txt; then
+          if grep -qE '^[*_ ]*VERDICT: APPROVE' vibe-out.txt; then
             gh pr review "$PR" --repo "$REPO" --approve \
-              --body "$(grep -v '^VERDICT' vibe-out.txt)"
+              --body "$(grep -vE '^[*_ ]*VERDICT' vibe-out.txt)"
             gh pr merge "$PR" --repo "$REPO" --squash --auto --delete-branch
-          elif grep -q '^VERDICT: CHANGES' vibe-out.txt; then
+          elif grep -qE '^[*_ ]*VERDICT: CHANGES' vibe-out.txt; then
             { echo "@claude bitte folgende Punkte aus dem Review umsetzen:"; echo;
-              grep -v '^VERDICT' vibe-out.txt; } > body.md
+              grep -vE '^[*_ ]*VERDICT' vibe-out.txt; } > body.md
             gh pr review "$PR" --repo "$REPO" --request-changes --body-file body.md
           else
             echo "Kein gültiges Urteil von Vibe" && exit 1

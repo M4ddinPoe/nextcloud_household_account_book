@@ -49,6 +49,8 @@ jobs:
           label_trigger: claude
           additional_permissions: |
             actions: read
+          # gh pr create braucht kein eigenes GH_TOKEN: Die Action setzt es selbst auf das Token der
+          # Claude-App. Ein PR mit diesem Token startet Vibe Review, einer mit github.token nicht.
           claude_args: |
             --max-turns 60
             --allowedTools "Bash(composer *),Bash(./vendor/bin/phpunit *),Bash(php *),Bash(gh pr create *),Bash(gh pr list *)"
